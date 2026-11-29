@@ -1946,7 +1946,10 @@ async function runRequest(body, opts){
   const run = { controller: new AbortController(), typeTimer: null, stopType: null, timedOut: false };
   /* V16 : timeout otomatik — app la pa dwe janm rete ap vire san fen
      si sèvè a pandye ; apre 90 s, mesaj timeout la parèt. */
-  run.timeoutTimer = setTimeout(() => { run.timedOut = true; run.controller.abort(); }, 90000);
+  /* V30 : timeout la ka pi long pou videyo yo (opts.timeoutMs) —
+     telechajman + tretman yon videyo ka pran plis pase 90 s sou
+     yon koneksyon fèb ; tèks/foto rete 90 s. */
+  run.timeoutTimer = setTimeout(() => { run.timedOut = true; run.controller.abort(); }, opts.timeoutMs || 90000);
   currentRun = run;
   setSendingUI(true);
   const typingRow = addTypingRow(opts.statusText || null);
@@ -2059,7 +2062,7 @@ async function sendChat(prompt){
 }
 /* Analiz (atachman oswa lyen) : li konte nan kontè limit santral la.
    Si limit la plen, demann lan pa pati — yon bul IA eksplike l. */
-function sendAnalysis(body, statusText){
+function sendAnalysis(body, statusText, timeoutMs){
   if (centralLimitReached()) {
     const chat = currentChat();
     const msg = centralLimitMessage();
@@ -2073,7 +2076,7 @@ function sendAnalysis(body, statusText){
     scrollToBottom();
     return;
   }
-  runRequest(body, { statusText: statusText, countCentral: true });
+  runRequest(body, { statusText: statusText, countCentral: true, timeoutMs: timeoutMs });
 }
 function stopRun(){
   if (!currentRun) return;
@@ -2770,6 +2773,20 @@ async function sendAttachment(caption){
   const file = pendingFile;
   if (!file) return;
   const isVideo = file.type.indexOf("video/") === 0;
+  /* V30 : tchèk gwosè AVAN voye — anvan v30, app la te eseye
+     telechaje nenpòt videyo, epi sou koneksyon fèb telechajman an
+     te depase timeout la an silans (ensidan 2026-11-29). Kounye a
+     limit sèvè a (~25 Mo) anonse touswit, san gaspiye done. */
+  if (isVideo && file.size > 25 * 1024 * 1024) {
+    const chatBig = currentChat();
+    pushUserMessage(chatBig, "📎 " + file.name + (caption ? "\n" + caption : ""));
+    clearAttachment();
+    input.value = "";
+    input.placeholder = DEFAULT_PLACEHOLDER;
+    autoGrow();
+    localBotMessage("Videyo a twò gwo (" + Math.round(file.size / 1048576) + " Mo). Limit la se anviwon 25 Mo — chwazi yon videyo ki pi kout, oswa koupe l anvan w voye l.");
+    return;
+  }
   const chat = currentChat();
   pushUserMessage(chat, "📎 " + file.name + (caption ? "\n" + caption : ""));
   clearAttachment();
@@ -2791,7 +2808,7 @@ async function sendAttachment(caption){
       libraryItems.unshift(libItem);
       saveList(LIBRARY_KEY, libraryItems);
     } catch(e){}
-    sendAnalysis(body, isVideo ? "Konesa ap gade videyo a…" : "Konesa ap gade foto a…");
+    sendAnalysis(body, isVideo ? "Konesa ap gade videyo a…" : "Konesa ap gade foto a…", isVideo ? 240000 : 90000);
   } catch(e) {
     localBotMessage("M pa rive li fichye a sou telefòn lan. Reeseye, oswa chwazi yon lòt fichye.");
   }
@@ -2807,7 +2824,7 @@ function sendLinkAnalysis(text, link){
   if (link.kind === "tiktok") body.tiktokUrl = link.url;
   else if (link.kind === "youtube") body.videoUrl = link.url;
   else body.mediaUrl = link.url;
-  sendAnalysis(body, "Konesa ap gade videyo a…");
+  sendAnalysis(body, "Konesa ap gade videyo a…", 240000);
 }
 el("composer").addEventListener("submit", e => {
   e.preventDefault();
