@@ -115,13 +115,13 @@ const I18N = {
   "library_title": "Bibliyotèk",
   "library_empty": "Bibliyotèk ou a vid.",
   "chat_ph": "Ekri mesaj ou a…",
-  "sheet_gallery": "📷 Foto / Videyo (galeri)",
-  "sheet_link": "🔗 Lyen TikTok / YouTube",
-  "sheet_prompt": "✨ Prompt Expert — fabrike yon pwompt pwofesyonèl",
-  "sheet_kopi": "✍️ Amelyore Kopi — fè kopi w la vin premium",
-  "sheet_imaj": "🎨 Kreye Imaj — dekri, Konesa ap kreye l",
-  "sheet_pre": "📍 Pre m — otèl, restoran, lopital pre w",
-  "sheet_model": "📚 Modèl prompts — kòmanse ak yon modèl pare",
+  "sheet_gallery": "📷 Foto / Videyo",
+  "sheet_link": "🔗 Lyen",
+  "sheet_prompt": "✨ Prompt Expert",
+  "sheet_kopi": "✍️ Amelyore Kopi",
+  "sheet_imaj": "🎨 Kreye Imaj",
+  "sheet_pre": "📍 Pre m",
+  "sheet_model": "📚 Modèl",
   "sheet_cancel": "Anile",
   "mode_prompt": "✨ Mòd Prompt Expert",
   "mode_kopi": "✍️ Amelyore Kopi",
@@ -188,13 +188,13 @@ const I18N = {
   "library_title": "Bibliothèque",
   "library_empty": "Votre bibliothèque est vide.",
   "chat_ph": "Écrivez votre message…",
-  "sheet_gallery": "📷 Photo / Vidéo (galerie)",
-  "sheet_link": "🔗 Lien TikTok / YouTube",
-  "sheet_prompt": "✨ Prompt Expert — fabriquer un prompt professionnel",
-  "sheet_kopi": "✍️ Améliorer la copie — rendre votre copie premium",
-  "sheet_imaj": "🎨 Créer une image — décrivez, Konesa la crée",
-  "sheet_pre": "📍 Près de moi — hôtels, restaurants, hôpitaux près de vous",
-  "sheet_model": "📚 Modèles de prompts — commencer avec un modèle prêt",
+  "sheet_gallery": "📷 Photo / Vidéo",
+  "sheet_link": "🔗 Lien",
+  "sheet_prompt": "✨ Prompt Expert",
+  "sheet_kopi": "✍️ Améliorer la copie",
+  "sheet_imaj": "🎨 Créer une image",
+  "sheet_pre": "📍 Près de moi",
+  "sheet_model": "📚 Modèles",
   "sheet_cancel": "Annuler",
   "mode_prompt": "✨ Mode Prompt Expert",
   "mode_kopi": "✍️ Améliorer la copie",
@@ -261,13 +261,13 @@ const I18N = {
   "library_title": "Library",
   "library_empty": "Your library is empty.",
   "chat_ph": "Type your message…",
-  "sheet_gallery": "📷 Photo / Video (gallery)",
-  "sheet_link": "🔗 TikTok / YouTube link",
-  "sheet_prompt": "✨ Prompt Expert — craft a professional prompt",
-  "sheet_kopi": "✍️ Improve Copy — make your copy premium",
-  "sheet_imaj": "🎨 Create Image — describe it, Konesa creates it",
-  "sheet_pre": "📍 Near me — hotels, restaurants, hospitals near you",
-  "sheet_model": "📚 Prompt templates — start with a ready template",
+  "sheet_gallery": "📷 Photo / Video",
+  "sheet_link": "🔗 Link",
+  "sheet_prompt": "✨ Prompt Expert",
+  "sheet_kopi": "✍️ Improve Copy",
+  "sheet_imaj": "🎨 Create Image",
+  "sheet_pre": "📍 Near Me",
+  "sheet_model": "📚 Templates",
   "sheet_cancel": "Cancel",
   "mode_prompt": "✨ Prompt Expert mode",
   "mode_kopi": "✍️ Improve Copy",
@@ -334,13 +334,13 @@ const I18N = {
   "library_title": "Biblioteca",
   "library_empty": "Tu biblioteca está vacía.",
   "chat_ph": "Escribe tu mensaje…",
-  "sheet_gallery": "📷 Foto / Video (galería)",
-  "sheet_link": "🔗 Enlace de TikTok / YouTube",
-  "sheet_prompt": "✨ Prompt Expert — fabricar un prompt profesional",
-  "sheet_kopi": "✍️ Mejorar copia — haz tu copia premium",
-  "sheet_imaj": "🎨 Crear imagen — descríbela, Konesa la crea",
-  "sheet_pre": "📍 Cerca de mí — hoteles, restaurantes, hospitales cerca de ti",
-  "sheet_model": "📚 Plantillas de prompts — empieza con una plantilla lista",
+  "sheet_gallery": "📷 Foto / Video",
+  "sheet_link": "🔗 Enlace",
+  "sheet_prompt": "✨ Prompt Expert",
+  "sheet_kopi": "✍️ Mejorar copia",
+  "sheet_imaj": "🎨 Crear imagen",
+  "sheet_pre": "📍 Cerca de mí",
+  "sheet_model": "📚 Plantillas",
   "sheet_cancel": "Cancelar",
   "mode_prompt": "✨ Modo Prompt Expert",
   "mode_kopi": "✍️ Mejorar copia",
@@ -3486,6 +3486,38 @@ function applyTheme(t){
 el("theme-btn").addEventListener("click", () => applyTheme(currentTheme() === "light" ? "dark" : "light"));
 syncThemeBtn();
 
+/* ---------- Koulè entèfas (v31) — bouton 🎨 anlè a ----------
+   Chak peze = yon nouvo melanj koulè (data-color sou <html>,
+   jeton yo nan style.css). Sik la : Espas (defò mak la) →
+   Lanmè → Emewòd → Dò → Wouj → Vyolèt → Solèy → tounen Espas.
+   Chwa a rete nan localStorage ; script <head> la aplike l
+   anvan premye penti a. Tèm klè/lannwit la rete endepandan. */
+const COLOR_KEY = "babata_pwa_color";
+const COLOR_THEMES = [
+  { id: "", name: "Espas" },
+  { id: "lanme", name: "Lanmè" },
+  { id: "emerald", name: "Emewòd" },
+  { id: "do", name: "Dò" },
+  { id: "wouj", name: "Wouj" },
+  { id: "vyolet", name: "Vyolèt" },
+  { id: "soley", name: "Solèy" }
+];
+function currentColorId(){ return document.documentElement.getAttribute("data-color") || ""; }
+function applyColor(id){
+  if (id) document.documentElement.setAttribute("data-color", id);
+  else document.documentElement.removeAttribute("data-color");
+  try { localStorage.setItem(COLOR_KEY, id); } catch(e){}
+}
+(function(){
+  const b = el("color-btn");
+  if (b) b.addEventListener("click", () => {
+    const ids = COLOR_THEMES.map(t => t.id);
+    const next = COLOR_THEMES[(ids.indexOf(currentColorId()) + 1) % COLOR_THEMES.length];
+    applyColor(next.id);
+    toast("Koulè : " + next.name + " 🎨");
+  });
+})();
+
 /* ---------- Mòd done fèb / Low Data Mode (v29) ----------
    Toggle nan Paramèt yo (vi Kont). Lè l aktive, sendChat ajoute
    { lowData:true } nan kò demann chat la ; fonksyon sèvè v30 a
@@ -3506,7 +3538,7 @@ function toggleLowData(){
    ================================================================ */
 const SUPPORT_EMAIL = "hantzcadete@gmail.com";
 const KONESA_SHARE_URL = "https://konesa-ai.github.io/konesa/";
-const ALL_STORAGE_KEYS = ["babata_pwa_chats_v1","babata_pwa_ideas_v1","babata_pwa_goals_v1","babata_pwa_library_v1","babata_pwa_active_v1","babata_pwa_session_v1","babata_pwa_theme","babata_pwa_lowdata","babata_memwa_v1","babata-central-usage","babata_pwa_feedback_v1"];
+const ALL_STORAGE_KEYS = ["babata_pwa_chats_v1","babata_pwa_ideas_v1","babata_pwa_goals_v1","babata_pwa_library_v1","babata_pwa_active_v1","babata_pwa_session_v1","babata_pwa_theme","babata_pwa_color","babata_pwa_lowdata","babata_memwa_v1","babata-central-usage","babata_pwa_feedback_v1"];
 function renderSupportInfo(){ /* Pa gen backend : fòmilè a pare, voye a fèt pa mailto. */ }
 function currentPlanLabel(){
   if (lastPlanData && lastPlanData.plan && PLAN_LABELS[lastPlanData.plan]) return PLAN_LABELS[lastPlanData.plan];

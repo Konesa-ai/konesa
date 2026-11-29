@@ -79,6 +79,67 @@
   --sh-accent:0 6px 18px rgba(47,123,255,.30);
 }
 
+/* ---------- Jeton — KOULÈ ENTÈFAS (v31, bouton 🎨 anlè a) ----------
+   Bouton 🎨 nan header la chanje « data-color » sou <html> : chak
+   peze = yon nouvo melanj koulè pou entèfas la. Defò (san
+   data-color) = « Espas » (ble mak la). Tèm klè/lannwit la rete
+   endepandan : blòk [data-theme="light"][data-color=...] yo sèlman
+   ajiste --mode-bg ak --topic pou fon klè a. */
+:root[data-color="lanme"]{
+  --accent:#00b8a9; --accent-2:#2dd4bf; --accent-3:#5eead4;
+  --accent-grad:linear-gradient(135deg,#1a237e 0%,#0097a7 55%,#00b8a9 100%);
+  --bubble-user:#0e7c74;
+  --glow-1:rgba(0,184,169,.16); --glow-2:rgba(45,212,191,.08);
+  --sh-accent:0 6px 18px rgba(0,184,169,.38);
+  --mode-bg:#06231f; --topic:#7dd3c8;
+}
+:root[data-color="emerald"]{
+  --accent:#10b981; --accent-2:#34d399; --accent-3:#6ee7b7;
+  --accent-grad:linear-gradient(135deg,#065f46 0%,#059669 55%,#10b981 100%);
+  --bubble-user:#047857;
+  --glow-1:rgba(16,185,129,.16); --glow-2:rgba(52,211,153,.08);
+  --sh-accent:0 6px 18px rgba(16,185,129,.38);
+  --mode-bg:#06231a; --topic:#86d9b8;
+}
+:root[data-color="do"]{
+  --accent:#ffb340; --accent-2:#ffc966; --accent-3:#ffe0a3;
+  --accent-grad:linear-gradient(135deg,#b45309 0%,#f59e0b 55%,#ffb340 100%);
+  --bubble-user:#a16207;
+  --glow-1:rgba(255,179,64,.16); --glow-2:rgba(255,201,102,.08);
+  --sh-accent:0 6px 18px rgba(255,179,64,.38);
+  --mode-bg:#2a1e05; --topic:#f5cf8a;
+}
+:root[data-color="wouj"]{
+  --accent:#e5484d; --accent-2:#f87171; --accent-3:#fca5a5;
+  --accent-grad:linear-gradient(135deg,#7f1d1d 0%,#dc2626 55%,#e5484d 100%);
+  --bubble-user:#b91c1c;
+  --glow-1:rgba(229,72,77,.16); --glow-2:rgba(248,113,113,.08);
+  --sh-accent:0 6px 18px rgba(229,72,77,.38);
+  --mode-bg:#2a0d0d; --topic:#f0a3a3;
+}
+:root[data-color="vyolet"]{
+  --accent:#8b5cf6; --accent-2:#a78bfa; --accent-3:#c4b5fd;
+  --accent-grad:linear-gradient(135deg,#4c1d95 0%,#7c3aed 55%,#8b5cf6 100%);
+  --bubble-user:#6d28d9;
+  --glow-1:rgba(139,92,246,.16); --glow-2:rgba(167,139,250,.08);
+  --sh-accent:0 6px 18px rgba(139,92,246,.38);
+  --mode-bg:#1d1038; --topic:#c0aef5;
+}
+:root[data-color="soley"]{
+  --accent:#f97316; --accent-2:#fb923c; --accent-3:#fdba74;
+  --accent-grad:linear-gradient(135deg,#7c2d12 0%,#ea580c 55%,#f97316 100%);
+  --bubble-user:#c2410c;
+  --glow-1:rgba(249,115,22,.16); --glow-2:rgba(251,146,60,.08);
+  --sh-accent:0 6px 18px rgba(249,115,22,.38);
+  --mode-bg:#2a1503; --topic:#f5bd8a;
+}
+:root[data-theme="light"][data-color="lanme"]{ --mode-bg:#dff7f3; --topic:#0f766e; }
+:root[data-theme="light"][data-color="emerald"]{ --mode-bg:#dcf5ea; --topic:#047857; }
+:root[data-theme="light"][data-color="do"]{ --mode-bg:#fdf0d5; --topic:#92600a; }
+:root[data-theme="light"][data-color="wouj"]{ --mode-bg:#fde3e3; --topic:#b91c1c; }
+:root[data-theme="light"][data-color="vyolet"]{ --mode-bg:#ece5fd; --topic:#6d28d9; }
+:root[data-theme="light"][data-color="soley"]{ --mode-bg:#fdeeda; --topic:#c2410c; }
+
 /* ---------- Baz ---------- */
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html,body{ height:100%; }

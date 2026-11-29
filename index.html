@@ -14,6 +14,8 @@
   var t = localStorage.getItem("babata_pwa_theme");
   if (t !== "light" && t !== "dark") t = (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", t);
+  var c = localStorage.getItem("babata_pwa_color");
+  if (c) document.documentElement.setAttribute("data-color", c);
 }catch(e){ document.documentElement.setAttribute("data-theme", "dark"); }})();
 </script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -40,6 +42,7 @@
     </div>
     <span id="plan-badge" class="plan-badge guest">Envite</span>
     <button id="theme-btn" class="round-btn head" type="button" aria-label="Chanje tèm (klè / lannwit)">🌙</button>
+    <button id="color-btn" class="round-btn head" type="button" aria-label="Chanje koulè entèfas la">🎨</button>
     <button id="gift-btn" class="round-btn head" type="button" aria-label="Kado">🎁</button>
   </header>
 
@@ -186,7 +189,7 @@
         <button class="account-nav-btn" type="button" data-goto="tem" data-i18n="terms">📄 Tèm itilizasyon</button>
         <button class="account-nav-btn" type="button" data-goto="asistans" data-i18n="support">💬 Asistans</button>
         <button class="account-nav-btn" type="button" data-goto="gid">📖 Gid itilizatè</button>
-        <p class="ws-sub account-version">Vèsyon 30</p>
+        <p class="ws-sub account-version">Vèsyon 31</p>
         <p class="ws-sub account-creator">Kreye pa Hantz-Cadet — Ouanaminthe, Ayiti</p>
       </div>
     </section>
@@ -379,13 +382,13 @@
 <!-- ===== PANÈL AKSYON (bouton +) ===== -->
 <div id="attach-sheet" class="sheet-overlay hidden">
   <div class="sheet-card">
-    <button id="sheet-gallery" class="sheet-action" type="button" data-i18n="sheet_gallery">📷 Foto / Videyo (galeri)</button>
-    <button id="sheet-link" class="sheet-action" type="button" data-i18n="sheet_link">🔗 Lyen TikTok / YouTube</button>
-    <button id="sheet-prompt" class="sheet-action" type="button" data-i18n="sheet_prompt">✨ Prompt Expert — fabrike yon pwompt pwofesyonèl</button>
-    <button id="sheet-kopi" class="sheet-action" type="button" data-i18n="sheet_kopi">✍️ Amelyore Kopi — fè kopi w la vin premium</button>
-    <button id="sheet-imaj" class="sheet-action" type="button" data-i18n="sheet_imaj">🎨 Kreye Imaj — dekri, Konesa ap kreye l</button>
-    <button id="sheet-pre" class="sheet-action" type="button" data-i18n="sheet_pre">📍 Pre m — otèl, restoran, lopital pre w</button>
-    <button id="sheet-model" class="sheet-action" type="button" data-i18n="sheet_model">📚 Modèl prompts — kòmanse ak yon modèl pare</button>
+    <button id="sheet-gallery" class="sheet-action" type="button" data-i18n="sheet_gallery">📷 Foto / Videyo</button>
+    <button id="sheet-link" class="sheet-action" type="button" data-i18n="sheet_link">🔗 Lyen</button>
+    <button id="sheet-prompt" class="sheet-action" type="button" data-i18n="sheet_prompt">✨ Prompt Expert</button>
+    <button id="sheet-kopi" class="sheet-action" type="button" data-i18n="sheet_kopi">✍️ Amelyore Kopi</button>
+    <button id="sheet-imaj" class="sheet-action" type="button" data-i18n="sheet_imaj">🎨 Kreye Imaj</button>
+    <button id="sheet-pre" class="sheet-action" type="button" data-i18n="sheet_pre">📍 Pre m</button>
+    <button id="sheet-model" class="sheet-action" type="button" data-i18n="sheet_model">📚 Modèl</button>
     <button id="sheet-cancel" class="sheet-action cancel" type="button" data-i18n="sheet_cancel">Anile</button>
   </div>
 </div>
@@ -401,7 +404,7 @@
       <p id="memwa-status" class="version"></p>
     </div>
     <button id="wipe-btn" class="danger" type="button" data-i18n="wipe_all">Efase tout istwa a</button>
-    <p class="version">Vèsyon 30</p>
+    <p class="version">Vèsyon 31</p>
     <button id="settings-close" class="ghost" type="button" data-i18n="close_btn">Fèmen</button>
   </div>
 </div>
