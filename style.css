@@ -990,3 +990,4 @@ button:active{ transform:scale(.97); }
 .lang-btn.active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,123,255,.16);font-weight:800}
 .plan-buy-btn{margin-top:10px}
 .buy-opt{width:100%;margin-top:10px}
+.learn-actions{ display:flex; gap:8px; align-items:flex-start; }

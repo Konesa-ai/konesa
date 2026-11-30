@@ -114,6 +114,22 @@ const I18N = {
   "goal_add": "Ajoute objektif la",
   "library_title": "Bibliyotèk",
   "library_empty": "Bibliyotèk ou a vid.",
+  "learn_title": "Aprantisaj",
+  "drawer_aprann": "🎓 Aprantisaj",
+  "learn_intro": "Kole lyen yon videyo YouTube oswa yon atik : Konesa ap ekstrè leson an ladan l. Leson an rete an atant jiskaske w valide l — apre sa, li antre nan baz konesans lan pou toutan.",
+  "learn_ph": "Kole lyen an isit la…",
+  "learn_btn": "Aprann de lyen sa a",
+  "learn_pending": "Leson an atant",
+  "learn_empty": "Pa gen leson an atant.",
+  "learn_need_login": "Konekte w ak kont ou a pou w itilize aprantisaj la.",
+  "learn_reserved": "Aprantisaj la rezève pou ekip Konesa a pou kounye a.",
+  "learn_working": "Konesa ap li kontni an… sa ka pran yon ti moman.",
+  "learn_done": "Leson an ekstrè ✔ Li an atant validasyon anba a.",
+  "learn_error": "Sa pa t mache. Verifye lyen an ak koneksyon w, epi reeseye.",
+  "learn_validate": "Valide",
+  "learn_delete": "Efase",
+  "learn_approved": "Leson an antre nan baz konesans lan ✔",
+  "learn_deleted": "Leson an efase.",
   "chat_ph": "Ekri mesaj ou a…",
   "sheet_gallery": "📷 Foto / Videyo",
   "sheet_link": "🔗 Lyen",
@@ -187,6 +203,22 @@ const I18N = {
   "goal_add": "Ajouter l'objectif",
   "library_title": "Bibliothèque",
   "library_empty": "Votre bibliothèque est vide.",
+  "learn_title": "Apprentissage",
+  "drawer_aprann": "🎓 Apprentissage",
+  "learn_intro": "Collez le lien d'une vidéo YouTube ou d'un article : Konesa en extraira la leçon. Elle reste en attente jusqu'à votre validation — ensuite, elle entre dans la base de connaissances pour toujours.",
+  "learn_ph": "Collez le lien ici…",
+  "learn_btn": "Apprendre de ce lien",
+  "learn_pending": "Leçons en attente",
+  "learn_empty": "Aucune leçon en attente.",
+  "learn_need_login": "Connectez-vous à votre compte pour utiliser l'apprentissage.",
+  "learn_reserved": "L'apprentissage est réservé à l'équipe Konesa pour le moment.",
+  "learn_working": "Konesa lit le contenu… cela peut prendre un moment.",
+  "learn_done": "Leçon extraite ✔ Elle attend votre validation ci-dessous.",
+  "learn_error": "Cela n'a pas fonctionné. Vérifiez le lien et votre connexion, puis réessayez.",
+  "learn_validate": "Valider",
+  "learn_delete": "Supprimer",
+  "learn_approved": "La leçon est entrée dans la base de connaissances ✔",
+  "learn_deleted": "Leçon supprimée.",
   "chat_ph": "Écrivez votre message…",
   "sheet_gallery": "📷 Photo / Vidéo",
   "sheet_link": "🔗 Lien",
@@ -260,6 +292,22 @@ const I18N = {
   "goal_add": "Add the goal",
   "library_title": "Library",
   "library_empty": "Your library is empty.",
+  "learn_title": "Learning",
+  "drawer_aprann": "🎓 Learning",
+  "learn_intro": "Paste a YouTube video or article link: Konesa will extract the lesson from it. The lesson stays pending until you approve it — then it enters the knowledge base for good.",
+  "learn_ph": "Paste the link here…",
+  "learn_btn": "Learn from this link",
+  "learn_pending": "Pending lessons",
+  "learn_empty": "No pending lessons.",
+  "learn_need_login": "Sign in to your account to use learning.",
+  "learn_reserved": "Learning is reserved for the Konesa team for now.",
+  "learn_working": "Konesa is reading the content… this can take a moment.",
+  "learn_done": "Lesson extracted ✔ It is waiting for your approval below.",
+  "learn_error": "That did not work. Check the link and your connection, then try again.",
+  "learn_validate": "Approve",
+  "learn_delete": "Delete",
+  "learn_approved": "The lesson entered the knowledge base ✔",
+  "learn_deleted": "Lesson deleted.",
   "chat_ph": "Type your message…",
   "sheet_gallery": "📷 Photo / Video",
   "sheet_link": "🔗 Link",
@@ -333,6 +381,22 @@ const I18N = {
   "goal_add": "Añadir el objetivo",
   "library_title": "Biblioteca",
   "library_empty": "Tu biblioteca está vacía.",
+  "learn_title": "Aprendizaje",
+  "drawer_aprann": "🎓 Aprendizaje",
+  "learn_intro": "Pega el enlace de un video de YouTube o un artículo: Konesa extraerá la lección. Queda en espera hasta que la valides — luego entra en la base de conocimientos para siempre.",
+  "learn_ph": "Pega el enlace aquí…",
+  "learn_btn": "Aprender de este enlace",
+  "learn_pending": "Lecciones en espera",
+  "learn_empty": "No hay lecciones en espera.",
+  "learn_need_login": "Inicia sesión en tu cuenta para usar el aprendizaje.",
+  "learn_reserved": "El aprendizaje está reservado al equipo de Konesa por ahora.",
+  "learn_working": "Konesa está leyendo el contenido… puede tardar un momento.",
+  "learn_done": "Lección extraída ✔ Espera tu validación abajo.",
+  "learn_error": "No funcionó. Verifica el enlace y tu conexión, e inténtalo de nuevo.",
+  "learn_validate": "Validar",
+  "learn_delete": "Eliminar",
+  "learn_approved": "La lección entró en la base de conocimientos ✔",
+  "learn_deleted": "Lección eliminada.",
   "chat_ph": "Escribe tu mensaje…",
   "sheet_gallery": "📷 Foto / Video",
   "sheet_link": "🔗 Enlace",
@@ -669,6 +733,7 @@ function setView(name){
   if (name === "ide") renderIdeas();
   if (name === "objektif") renderGoals();
   if (name === "bibliyotek") renderLibrary();
+  if (name === "aprann") renderLearn();
   if (name === "kont") renderAccount();
   if (name === "asistans") renderSupportInfo();
 }
@@ -4087,3 +4152,136 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(function(){});
   });
 }
+
+/* ================================================================
+   V37 — APRANTISAJ (bouk la) : vi « view-aprann ». Itilizatè a
+   (pwopriyetè a) kole yon lyen YouTube oswa atik → { mode:"learn" }
+   ekstrè leson an nan « babata_knowledge_pending » bò sèvè a ;
+   lis an atant la chaje ak { mode:"learn_list" } ; « Valide » →
+   { mode:"learn_approve" } (leson an antre nan baz konesans lan),
+   « Efase » → { mode:"learn_reject" }. Tout desizyon aksè yo bò
+   sèvè a (JWT + pwopriyetè sèlman) ; isit la nou afiche mesaj
+   sèvè a bay la. Fail-open : yon echèk rezo pa kase rès app a.
+   ================================================================ */
+function lt(key){
+  const dict = I18N[currentLang()] || I18N.ht;
+  return (typeof dict[key] === "string") ? dict[key] : (I18N.ht[key] || key);
+}
+async function learnApi(payload){
+  const res = await fetch(CHAT_API.url, {
+    method: "POST",
+    headers: chatApiHeaders(),
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, data: data || {} };
+}
+function learnSetStatus(msg){
+  const s = el("learn-status");
+  if (s) s.textContent = msg || "";
+}
+async function renderLearn(){
+  const ul = el("learn-list");
+  const empty = el("learn-empty");
+  if (!ul || !empty) return;
+  ul.innerHTML = "";
+  if (!loadSession()){
+    empty.textContent = lt("learn_need_login");
+    empty.style.display = "";
+    return;
+  }
+  let r;
+  try {
+    r = await learnApi({ mode: "learn_list" });
+  } catch(e){
+    empty.textContent = lt("learn_error");
+    empty.style.display = "";
+    return;
+  }
+  if (r.status === 401){ empty.textContent = lt("learn_need_login"); empty.style.display = ""; return; }
+  if (r.status === 403){ empty.textContent = lt("learn_reserved"); empty.style.display = ""; return; }
+  const items = (r.data && Array.isArray(r.data.items)) ? r.data.items : [];
+  empty.textContent = lt("learn_empty");
+  empty.style.display = items.length ? "none" : "";
+  items.forEach(function(item){
+    const li = document.createElement("li");
+    li.className = "ws-card";
+    const body = document.createElement("div");
+    body.className = "lib-body";
+    const t = document.createElement("div");
+    t.className = "ws-card-title";
+    t.textContent = item.title || "San tit";
+    body.appendChild(t);
+    if (item.lesson) {
+      const p = document.createElement("div");
+      p.className = "ws-card-text lib-text";
+      p.textContent = item.lesson;
+      p.title = "Tape pou elaji / redui";
+      p.addEventListener("click", () => p.classList.toggle("expanded"));
+      body.appendChild(p);
+    }
+    const meta = document.createElement("div");
+    meta.className = "ws-card-meta";
+    const ts = item.created_at ? Date.parse(item.created_at) : 0;
+    meta.textContent = (item.kind === "video" ? "🎬" : "📰") + " " + (ts ? fmtDate(ts) : "") + " · " + (item.source_url || "");
+    body.appendChild(meta);
+    li.appendChild(body);
+    const actions = document.createElement("div");
+    actions.className = "learn-actions";
+    const okBtn = document.createElement("button");
+    okBtn.type = "button";
+    okBtn.className = "ws-btn";
+    okBtn.textContent = "✔ " + lt("learn_validate");
+    okBtn.addEventListener("click", async () => {
+      okBtn.disabled = true;
+      try {
+        const rr = await learnApi({ mode: "learn_approve", id: item.id });
+        if (rr.data && rr.data.ok){ toast(lt("learn_approved")); renderLearn(); }
+        else { toast(lt("learn_error")); okBtn.disabled = false; }
+      } catch(e){ toast(lt("learn_error")); okBtn.disabled = false; }
+    });
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "ws-btn danger";
+    delBtn.textContent = "🗑 " + lt("learn_delete");
+    delBtn.addEventListener("click", async () => {
+      delBtn.disabled = true;
+      try {
+        const rr = await learnApi({ mode: "learn_reject", id: item.id });
+        if (rr.data && rr.data.ok){ toast(lt("learn_deleted")); renderLearn(); }
+        else { toast(lt("learn_error")); delBtn.disabled = false; }
+      } catch(e){ toast(lt("learn_error")); delBtn.disabled = false; }
+    });
+    actions.appendChild(okBtn);
+    actions.appendChild(delBtn);
+    li.appendChild(actions);
+    ul.appendChild(li);
+  });
+}
+async function submitLearn(){
+  const inp = el("learn-url");
+  const btn = el("learn-btn");
+  const url = inp ? (inp.value || "").trim() : "";
+  if (!url){ learnSetStatus(lt("learn_ph")); return; }
+  if (btn) btn.disabled = true;
+  learnSetStatus(lt("learn_working"));
+  try {
+    const r = await learnApi({ mode: "learn", url: url });
+    if (r.data && r.data.ok){
+      if (inp) inp.value = "";
+      learnSetStatus(lt("learn_done"));
+      renderLearn();
+    } else {
+      learnSetStatus((r.data && r.data.detail) || lt("learn_error"));
+    }
+  } catch(e){
+    learnSetStatus(lt("learn_error"));
+  }
+  if (btn) btn.disabled = false;
+}
+(function(){
+  const btn = el("learn-btn");
+  if (btn) btn.addEventListener("click", submitLearn);
+  const inp = el("learn-url");
+  if (inp) inp.addEventListener("keydown", function(ev){ if (ev.key === "Enter") submitLearn(); });
+})();
