@@ -79,66 +79,150 @@
   --sh-accent:0 6px 18px rgba(47,123,255,.30);
 }
 
-/* ---------- Jeton — KOULÈ ENTÈFAS (v31, bouton 🎨 anlè a) ----------
-   Bouton 🎨 nan header la chanje « data-color » sou <html> : chak
-   peze = yon nouvo melanj koulè pou entèfas la. Defò (san
-   data-color) = « Espas » (ble mak la). Tèm klè/lannwit la rete
-   endepandan : blòk [data-theme="light"][data-color=...] yo sèlman
-   ajiste --mode-bg ak --topic pou fon klè a. */
+/* ---------- Jeton — KOULÈ ENTÈFAS (v35, bouton 🎨 anlè a) ----------
+   RÈG ITILIZATÈ A (2026-11-29, dapre règ 90/10 la) : chak koulè
+   se yon DUO (2 koulè ansanm, ~90% entèfas la : fon, sifas, bil,
+   tèks) + yon ti AKSAN (~10% : bouton kle, eta aktif, aksan
+   vizyèl). Lè w peze 🎨, TOUT entèfas la chanje — fon, kat, bil,
+   EKRITI yo nèt (tèks + tèks fèb) — nan 2 mòd yo (lannwit + klè).
+   SÈL bagay ki PA janm chanje : LOGO a (imaj K a kenbe koulè
+   orijinal li yo : endigo → til). Anvan v35, blòk koulè yo te
+   chanje aksan an sèlman ; sifas ak tèks te rete ble espas. */
+
 :root[data-color="lanme"]{
+  --bg:#030d16; --panel:#071a20; --panel-2:#0a2229; --panel-3:#0e2c34;
+  --bubble-bot:#0a1f26; --bubble-user:#0e7c74;
+  --text:#eefaf7; --muted:#93b8b2;
+  --border:#14333a; --border-soft:#0e262c;
   --accent:#00b8a9; --accent-2:#2dd4bf; --accent-3:#5eead4;
   --accent-grad:linear-gradient(135deg,#1a237e 0%,#0097a7 55%,#00b8a9 100%);
-  --bubble-user:#0e7c74;
-  --glow-1:rgba(0,184,169,.16); --glow-2:rgba(45,212,191,.08);
+  --glow-1:rgba(0,184,169,.16); --glow-2:rgba(26,35,126,.10);
   --sh-accent:0 6px 18px rgba(0,184,169,.38);
   --mode-bg:#06231f; --topic:#7dd3c8;
 }
 :root[data-color="emerald"]{
+  --bg:#03120b; --panel:#071a10; --panel-2:#0a2417; --panel-3:#0d2f1e;
+  --bubble-bot:#081b11; --bubble-user:#047857;
+  --text:#edfaf3; --muted:#94bda6;
+  --border:#143626; --border-soft:#0e291b;
   --accent:#10b981; --accent-2:#34d399; --accent-3:#6ee7b7;
   --accent-grad:linear-gradient(135deg,#065f46 0%,#059669 55%,#10b981 100%);
-  --bubble-user:#047857;
   --glow-1:rgba(16,185,129,.16); --glow-2:rgba(52,211,153,.08);
   --sh-accent:0 6px 18px rgba(16,185,129,.38);
   --mode-bg:#06231a; --topic:#86d9b8;
 }
 :root[data-color="do"]{
+  --bg:#140e02; --panel:#1f1705; --panel-2:#291e07; --panel-3:#33270a;
+  --bubble-bot:#201806; --bubble-user:#a16207;
+  --text:#fdf6e3; --muted:#c2ab7d;
+  --border:#3a2c10; --border-soft:#2b2009;
   --accent:#ffb340; --accent-2:#ffc966; --accent-3:#ffe0a3;
   --accent-grad:linear-gradient(135deg,#b45309 0%,#f59e0b 55%,#ffb340 100%);
-  --bubble-user:#a16207;
   --glow-1:rgba(255,179,64,.16); --glow-2:rgba(255,201,102,.08);
   --sh-accent:0 6px 18px rgba(255,179,64,.38);
   --mode-bg:#2a1e05; --topic:#f5cf8a;
 }
 :root[data-color="wouj"]{
+  --bg:#140304; --panel:#1f0708; --panel-2:#290a0c; --panel-3:#330d10;
+  --bubble-bot:#200708; --bubble-user:#b91c1c;
+  --text:#fdf0f0; --muted:#c29494;
+  --border:#3a1214; --border-soft:#2b0d0f;
   --accent:#e5484d; --accent-2:#f87171; --accent-3:#fca5a5;
   --accent-grad:linear-gradient(135deg,#7f1d1d 0%,#dc2626 55%,#e5484d 100%);
-  --bubble-user:#b91c1c;
   --glow-1:rgba(229,72,77,.16); --glow-2:rgba(248,113,113,.08);
   --sh-accent:0 6px 18px rgba(229,72,77,.38);
   --mode-bg:#2a0d0d; --topic:#f0a3a3;
 }
 :root[data-color="vyolet"]{
+  --bg:#0c0518; --panel:#150a29; --panel-2:#1c0e38; --panel-3:#241347;
+  --bubble-bot:#160b2b; --bubble-user:#6d28d9;
+  --text:#f3efff; --muted:#aca0cc;
+  --border:#2a1a52; --border-soft:#1f1240;
   --accent:#8b5cf6; --accent-2:#a78bfa; --accent-3:#c4b5fd;
   --accent-grad:linear-gradient(135deg,#4c1d95 0%,#7c3aed 55%,#8b5cf6 100%);
-  --bubble-user:#6d28d9;
   --glow-1:rgba(139,92,246,.16); --glow-2:rgba(167,139,250,.08);
   --sh-accent:0 6px 18px rgba(139,92,246,.38);
   --mode-bg:#1d1038; --topic:#c0aef5;
 }
 :root[data-color="soley"]{
+  --bg:#140802; --panel:#1f0f04; --panel-2:#291507; --panel-3:#331c0a;
+  --bubble-bot:#200f05; --bubble-user:#c2410c;
+  --text:#fdf3e7; --muted:#c2a37f;
+  --border:#3a2210; --border-soft:#2b1909;
   --accent:#f97316; --accent-2:#fb923c; --accent-3:#fdba74;
   --accent-grad:linear-gradient(135deg,#7c2d12 0%,#ea580c 55%,#f97316 100%);
-  --bubble-user:#c2410c;
   --glow-1:rgba(249,115,22,.16); --glow-2:rgba(251,146,60,.08);
   --sh-accent:0 6px 18px rgba(249,115,22,.38);
   --mode-bg:#2a1503; --topic:#f5bd8a;
 }
-:root[data-theme="light"][data-color="lanme"]{ --mode-bg:#dff7f3; --topic:#0f766e; }
-:root[data-theme="light"][data-color="emerald"]{ --mode-bg:#dcf5ea; --topic:#047857; }
-:root[data-theme="light"][data-color="do"]{ --mode-bg:#fdf0d5; --topic:#92600a; }
-:root[data-theme="light"][data-color="wouj"]{ --mode-bg:#fde3e3; --topic:#b91c1c; }
-:root[data-theme="light"][data-color="vyolet"]{ --mode-bg:#ece5fd; --topic:#6d28d9; }
-:root[data-theme="light"][data-color="soley"]{ --mode-bg:#fdeeda; --topic:#c2410c; }
+/* Tèm KLÈ + koulè : menm duo a, vèsyon klè — tout sifas ak
+   ekriti yo chanje tou. */
+:root[data-theme="light"][data-color="lanme"]{
+  --bg:#e6f6f3; --panel:#ffffff; --panel-2:#eefaf7; --panel-3:#ddf0ec;
+  --bubble-bot:#ffffff; --bubble-user:#0e7c74;
+  --text:#07332e; --muted:#4a7268;
+  --border:#c4e3dc; --border-soft:#d8eee9;
+  --accent:#0f766e; --accent-2:#14b8a6; --accent-3:#2dd4bf;
+  --accent-grad:linear-gradient(135deg,#1a237e 0%,#0097a7 55%,#00b8a9 100%);
+  --glow-1:rgba(0,184,169,.13); --glow-2:rgba(26,35,126,.08);
+  --sh-accent:0 6px 18px rgba(15,118,110,.30);
+  --mode-bg:#dff7f3; --topic:#0f766e;
+}
+:root[data-theme="light"][data-color="emerald"]{
+  --bg:#e7f7ee; --panel:#ffffff; --panel-2:#effaf3; --panel-3:#dcf2e4;
+  --bubble-bot:#ffffff; --bubble-user:#047857;
+  --text:#07331d; --muted:#4a7260;
+  --border:#c2e6d0; --border-soft:#d7efe0;
+  --accent:#047857; --accent-2:#059669; --accent-3:#34d399;
+  --accent-grad:linear-gradient(135deg,#065f46 0%,#059669 55%,#10b981 100%);
+  --glow-1:rgba(16,185,129,.13); --glow-2:rgba(52,211,153,.10);
+  --sh-accent:0 6px 18px rgba(4,120,87,.30);
+  --mode-bg:#dcf5ea; --topic:#047857;
+}
+:root[data-theme="light"][data-color="do"]{
+  --bg:#fdf6e0; --panel:#ffffff; --panel-2:#fdf9ec; --panel-3:#f9ecc8;
+  --bubble-bot:#ffffff; --bubble-user:#a16207;
+  --text:#33230a; --muted:#7d6a42;
+  --border:#ecd9a8; --border-soft:#f3e5c0;
+  --accent:#92600a; --accent-2:#b45309; --accent-3:#f59e0b;
+  --accent-grad:linear-gradient(135deg,#b45309 0%,#f59e0b 55%,#ffb340 100%);
+  --glow-1:rgba(255,179,64,.15); --glow-2:rgba(255,201,102,.10);
+  --sh-accent:0 6px 18px rgba(146,96,10,.30);
+  --mode-bg:#fdf0d5; --topic:#92600a;
+}
+:root[data-theme="light"][data-color="wouj"]{
+  --bg:#fdeeee; --panel:#ffffff; --panel-2:#fdf3f3; --panel-3:#fbdede;
+  --bubble-bot:#ffffff; --bubble-user:#b91c1c;
+  --text:#3d0a0a; --muted:#7d5252;
+  --border:#f0c4c4; --border-soft:#f6dada;
+  --accent:#b91c1c; --accent-2:#dc2626; --accent-3:#f87171;
+  --accent-grad:linear-gradient(135deg,#7f1d1d 0%,#dc2626 55%,#e5484d 100%);
+  --glow-1:rgba(229,72,77,.12); --glow-2:rgba(248,113,113,.09);
+  --sh-accent:0 6px 18px rgba(185,28,28,.30);
+  --mode-bg:#fde3e3; --topic:#b91c1c;
+}
+:root[data-theme="light"][data-color="vyolet"]{
+  --bg:#f1ecfd; --panel:#ffffff; --panel-2:#f6f2fe; --panel-3:#e6dbfc;
+  --bubble-bot:#ffffff; --bubble-user:#6d28d9;
+  --text:#220a3d; --muted:#655a7d;
+  --border:#d8c8f5; --border-soft:#e6dbfa;
+  --accent:#6d28d9; --accent-2:#7c3aed; --accent-3:#a78bfa;
+  --accent-grad:linear-gradient(135deg,#4c1d95 0%,#7c3aed 55%,#8b5cf6 100%);
+  --glow-1:rgba(139,92,246,.13); --glow-2:rgba(167,139,250,.10);
+  --sh-accent:0 6px 18px rgba(109,40,217,.30);
+  --mode-bg:#ece5fd; --topic:#6d28d9;
+}
+:root[data-theme="light"][data-color="soley"]{
+  --bg:#fdeee0; --panel:#ffffff; --panel-2:#fdf5ec; --panel-3:#fbdfc4;
+  --bubble-bot:#ffffff; --bubble-user:#c2410c;
+  --text:#331505; --muted:#7d5f42;
+  --border:#f0d3ae; --border-soft:#f6e3c8;
+  --accent:#c2410c; --accent-2:#ea580c; --accent-3:#fb923c;
+  --accent-grad:linear-gradient(135deg,#7c2d12 0%,#ea580c 55%,#f97316 100%);
+  --glow-1:rgba(249,115,22,.13); --glow-2:rgba(251,146,60,.10);
+  --sh-accent:0 6px 18px rgba(194,65,12,.30);
+  --mode-bg:#fdeeda; --topic:#c2410c;
+}
 
 /* ---------- Baz ---------- */
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -298,7 +382,9 @@ button:active{ transform:scale(.97); }
   box-shadow:var(--sh-1);
 }
 .msg-row.user .bubble{
-  background:linear-gradient(140deg,#2f7bff,#1a63e8); color:#fff;
+  background:var(--bubble-user);
+  background:linear-gradient(140deg,var(--bubble-user),color-mix(in srgb,var(--bubble-user) 68%,#000));
+  color:#fff;
   border-bottom-right-radius:6px; box-shadow:var(--sh-1);
 }
 .bubble.welcome{ border:1px dashed var(--border); }
