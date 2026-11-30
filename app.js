@@ -3168,7 +3168,10 @@ function sessionFromAuthData(data, providerHint){
   };
 }
 /* Renouvle sesyon an ak refresh_token an (POST /auth/v1/token?
-   grant_type=refresh_token). Retounen vre si l reyisi. */
+   grant_type=refresh_token). Retounen : true = renouvle ;
+   "invalid" = sèvè a refize refresh_token an nèt (400/401),
+   sesyon an mouri tout bon ; false = echèk pasajè (koneksyon
+   fèb, pa gen entènèt, 5xx) — sesyon an DWE rete an plas. */
 async function refreshSession(){
   const s = loadSession();
   if (!s || !s.refresh_token) return false;
@@ -3178,7 +3181,10 @@ async function refreshSession(){
       headers: authApiHeaders(),
       body: JSON.stringify({ refresh_token: s.refresh_token })
     });
-    if (!res.ok) return false;
+    if (!res.ok) {
+      if (res.status === 400 || res.status === 401) return "invalid";
+      return false;
+    }
     const data = await res.json();
     const ns = sessionFromAuthData(data, s.user ? s.user.provider : "");
     if (!ns) return false;
@@ -3547,8 +3553,18 @@ async function initAuth(){
   if (!handled) {
     const s = loadSession();
     if (s && typeof s.expires_at === "number" && (s.expires_at - Date.now()) < 120000) {
-      const ok = await refreshSession();
-      if (!ok) clearSession();
+      let ok = await refreshSession();
+      if (ok === false) {
+        /* Echèk pasajè (koneksyon fèb / pa gen entènèt) : reeseye
+           yon fwa apre yon ti poz. Si l echwe ankò, sesyon an
+           RETE AN PLAS — pwochen ouvèti ak koneksyon ap renouvle
+           l an silans. (Anvan v34, app a efase sesyon an la menm :
+           se sa k te fè kont lan parèt « dekonekte » de tan
+           zan tan lè w te louvri app la san bon koneksyon.) */
+        await new Promise(r => setTimeout(r, 1500));
+        ok = await refreshSession();
+      }
+      if (ok === "invalid") clearSession();
     }
   }
   renderAccountBlock();
