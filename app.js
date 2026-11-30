@@ -3127,6 +3127,7 @@ function saveSession(s){
   } catch(e){}
   renderAccountBlock();
   if (currentView === "kont") renderAccount();
+  if (s) setTimeout(function(){ try { syncOnStart(); } catch(e){} }, 700);
 }
 function loadSession(){
   try {
@@ -3568,6 +3569,7 @@ async function initAuth(){
     }
   }
   renderAccountBlock();
+  try { syncOnStart(); } catch(e){}
 }
 
 /* ---------- Tèm klè / lannwit (v21) ----------
@@ -3884,6 +3886,187 @@ document.querySelectorAll(".lang-btn").forEach(function(btn){
     toast(dict.lang_changed || "Lang lan chanje ✔");
   });
 });
+
+
+/* ================================================================
+   SENKWO KONT LAN (v36)
+   Done lokal yo (chat, ide, objektif, bibliyotèk, memwa,
+   paramèt) te rete SOU TELEFÒN LAN SÈLMAN : si w pèdi telefòn
+   lan, ou te pèdi tout. Kounye a, lè w konekte ak kont ou a,
+   app a pouse yon kopi bò sèvè a (wout sync_push / sync_pull
+   fonksyon an, JWT obligatwa) epi l ka restore yo sou nenpòt
+   aparèy. Règ sekirite yo :
+   - Pa gen sesyon kont → pa gen senkwo (envite yo rete lokal).
+   - Anvan nenpòt restore, ansyen done lokal yo sove nan
+     SYNC_BACKUP_KEY (sovgad sekirite).
+   - Si lokal la gen chanjman ki poko pouse, lokal la genyen ;
+     sinon, kopi sèvè ki pi fre a aplike.
+   ================================================================ */
+const SYNC_META_KEY = "babata_pwa_sync_meta_v1";
+const SYNC_BACKUP_KEY = "babata_pwa_sync_backup_v1";
+const SYNCED_LS_KEYS = [STORE_KEY, IDEAS_KEY, GOALS_KEY, LIBRARY_KEY, ACTIVE_CHAT_KEY, MEMWA_KEY, LANG_KEY, THEME_KEY, COLOR_KEY, LOWDATA_KEY];
+let syncApplying = false;
+let syncBusy = false;
+let syncLastRun = 0;
+let syncPushTimer = null;
+
+function syncMeta(){
+  try { const m = JSON.parse(localStorage.getItem(SYNC_META_KEY) || "{}"); return (m && typeof m === "object") ? m : {}; }
+  catch(e){ return {}; }
+}
+function syncMetaSave(m){ try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(m)); } catch(e){} }
+
+function syncBuildBlob(){
+  const g = function(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } };
+  let activeRaw = null;
+  try { activeRaw = localStorage.getItem(ACTIVE_CHAT_KEY); } catch(e){}
+  let settings = {};
+  try {
+    settings = {
+      lang: localStorage.getItem(LANG_KEY),
+      theme: localStorage.getItem(THEME_KEY),
+      color: localStorage.getItem(COLOR_KEY),
+      lowdata: localStorage.getItem(LOWDATA_KEY)
+    };
+  } catch(e){}
+  return {
+    chats: g(STORE_KEY) || [],
+    ideas: g(IDEAS_KEY) || [],
+    goals: g(GOALS_KEY) || [],
+    library: g(LIBRARY_KEY) || [],
+    active: activeRaw,
+    memwa: g(MEMWA_KEY),
+    settings: settings
+  };
+}
+function syncIsEmpty(b){
+  const memEmpty = !b.memwa || (!b.memwa.name && (!Array.isArray(b.memwa.facts) || !b.memwa.facts.length));
+  return (!b.chats || !b.chats.length) && (!b.ideas || !b.ideas.length) &&
+         (!b.goals || !b.goals.length) && (!b.library || !b.library.length) && memEmpty;
+}
+function syncMarkDirty(){
+  if (syncApplying) return;
+  const m = syncMeta();
+  m.dirty = true;
+  m.localChangedAt = Date.now();
+  syncMetaSave(m);
+  syncSchedulePush(false);
+}
+function syncSchedulePush(unload){
+  if (syncPushTimer) clearTimeout(syncPushTimer);
+  if (unload) { syncPushNow(true); return; }
+  syncPushTimer = setTimeout(function(){ syncPushNow(false); }, 4000);
+}
+async function syncPushNow(unload){
+  if (syncBusy || syncApplying) return;
+  let s = null;
+  try { s = loadSession(); } catch(e){}
+  if (!s || !s.access_token) return;
+  const m = syncMeta();
+  if (!m.dirty) return;
+  syncBusy = true;
+  try {
+    const opts = { method: "POST", headers: chatApiHeaders(), body: JSON.stringify({ mode: "sync_push", data: syncBuildBlob() }) };
+    if (unload) opts.keepalive = true;
+    const r = await fetch(CHAT_API.url, opts);
+    const d = await r.json().catch(function(){ return null; });
+    if (d && d.ok) {
+      const m2 = syncMeta();
+      m2.dirty = false;
+      m2.lastServerTs = d.updated_at ? Date.parse(d.updated_at) : Date.now();
+      syncMetaSave(m2);
+    }
+  } catch(e){}
+  syncBusy = false;
+}
+function syncApplyBlob(data){
+  // Sovgad sekirite AVAN nou manyen anyen.
+  try { localStorage.setItem(SYNC_BACKUP_KEY, JSON.stringify({ at: Date.now(), blob: syncBuildBlob() })); } catch(e){}
+  syncApplying = true;
+  try {
+    const sJ = function(k, v){ if (v !== undefined && v !== null) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+    const sR = function(k, v){ if (typeof v === "string" && v) { try { localStorage.setItem(k, v); } catch(e){} } };
+    if (Array.isArray(data.chats)) sJ(STORE_KEY, data.chats);
+    if (Array.isArray(data.ideas)) sJ(IDEAS_KEY, data.ideas);
+    if (Array.isArray(data.goals)) sJ(GOALS_KEY, data.goals);
+    if (Array.isArray(data.library)) sJ(LIBRARY_KEY, data.library);
+    sR(ACTIVE_CHAT_KEY, data.active);
+    if (data.memwa && typeof data.memwa === "object") sJ(MEMWA_KEY, data.memwa);
+    if (data.settings && typeof data.settings === "object") {
+      sR(LANG_KEY, data.settings.lang);
+      sR(THEME_KEY, data.settings.theme);
+      sR(COLOR_KEY, data.settings.color);
+      sR(LOWDATA_KEY, data.settings.lowdata);
+    }
+  } catch(e){}
+  syncApplying = false;
+}
+async function syncOnStart(){
+  const now = Date.now();
+  if (now - syncLastRun < 15000) return;
+  syncLastRun = now;
+  let s = null;
+  try { s = loadSession(); } catch(e){}
+  if (!s || !s.access_token) return;
+  let pull = null;
+  try {
+    const r = await fetch(CHAT_API.url, { method: "POST", headers: chatApiHeaders(), body: JSON.stringify({ mode: "sync_pull" }) });
+    pull = await r.json().catch(function(){ return null; });
+  } catch(e){}
+  if (!pull || !pull.ok) { syncSchedulePush(false); return; }
+  const meta = syncMeta();
+  const serverTs = pull.updated_at ? Date.parse(pull.updated_at) : 0;
+  if (pull.data && typeof pull.data === "object") {
+    const local = syncBuildBlob();
+    if (syncIsEmpty(local)) {
+      // Nouvo aparèy / app vid → restore depi kont lan.
+      syncApplyBlob(pull.data);
+      const m2 = syncMeta();
+      m2.dirty = false; m2.lastServerTs = serverTs;
+      syncMetaSave(m2);
+      try { toast("Done w yo retounen depi kont ou a ✓"); } catch(e){}
+      setTimeout(function(){ location.reload(); }, 900);
+      return;
+    }
+    if (!meta.dirty && serverTs && meta.lastServerTs && serverTs > meta.lastServerTs) {
+      // Sèvè a pi fre, lokal la pa chanje depi → aplike sèvè a.
+      syncApplyBlob(pull.data);
+      const m3 = syncMeta();
+      m3.lastServerTs = serverTs;
+      syncMetaSave(m3);
+      try { toast("Done w yo mete ajou depi kont ou a ✓"); } catch(e){}
+      setTimeout(function(){ location.reload(); }, 900);
+      return;
+    }
+    if (!meta.dirty && serverTs && !meta.lastServerTs) {
+      // Premye senkwo : 2 bò yo gen done, nou pa konn kilès ki
+      // pi fre → nou PA ekrase anyen ; lokal la pouse epi l vin
+      // referans la.
+      const m4 = syncMeta();
+      m4.lastServerTs = serverTs; m4.dirty = true;
+      syncMetaSave(m4);
+    }
+  }
+  if (!pull.data) {
+    // Sèvè a poko gen kopi : si lokal la gen done, make l pou
+    // premye pouse a (done anvan v36 yo pa t janm « dirty »).
+    const m5 = syncMeta();
+    if (!m5.dirty && !syncIsEmpty(syncBuildBlob())) { m5.dirty = true; syncMetaSave(m5); }
+  }
+  syncSchedulePush(false);
+}
+/* Nenpòt ekriti sou kle done yo make senkwo a « dirty ». */
+try {
+  const _lsSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v){
+    _lsSetItem(k, v);
+    if (!syncApplying && SYNCED_LS_KEYS.indexOf(k) >= 0) syncMarkDirty();
+  };
+} catch(e){}
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) syncPushNow(true);
+});
+window.addEventListener("beforeunload", function(){ syncPushNow(true); });
 
 /* ---------- Demaraj ---------- */
 applyLang();
