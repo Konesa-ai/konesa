@@ -2398,14 +2398,30 @@ async function readBytesBase64(file){
         r.onerror = () => reject(new Error("read"));
         r.readAsArrayBuffer(file);
       }).then(b => bytesToB64(new Uint8Array(b))),
+    () => {
+        /* Yon lòt wout : chaje fichye a via yon URL objè — sou kèk
+           telefòn, wout sa a rale fichye nwaj la pi byen. */
+        const u = URL.createObjectURL(file);
+        return fetch(u).then(r => r.blob())
+          .then(b => b.arrayBuffer())
+          .then(b => bytesToB64(new Uint8Array(b)))
+          .finally(() => { try { URL.revokeObjectURL(u); } catch(e){} });
+      },
     () => readFileBase64(file)
   ];
+  /* V41 — BIDJÈ REESEYE LONG. Ensidan 2026-12-01 (10 h 47) : menm
+     ak reeseye v40 la (2 wonn, 1,8 s), videyo Google Photos la te
+     rejte lekti a ankò — sou yon koneksyon fèb, telechajman fichye
+     nwaj la ka pran 10–30 s. Kounye a : 5 wonn, poz k ap grandi
+     (2,5 s → 14 s, ~30 s antou), epi app a montre « Konesa ap li
+     fichye a… » pandan tout tan an (gade sendAttachment). */
+  const waits = [2500, 5000, 9000, 14000];
   let lastErr = null;
-  for (let round = 0; round < 2; round++) {
+  for (let round = 0; round < waits.length + 1; round++) {
     for (const att of attempts) {
       try { return await att(); } catch(e){ lastErr = e; }
     }
-    if (round === 0) await new Promise(r => setTimeout(r, 1800));
+    if (round < waits.length) await new Promise(r => setTimeout(r, waits[round]));
   }
   throw lastErr || new Error("read");
 }
@@ -3088,6 +3104,17 @@ async function sendAttachment(caption){
   input.value = "";
   input.placeholder = DEFAULT_PLACEHOLDER;
   autoGrow();
+  /* V41 : estati vizib pandan lekti a — lekti yon fichye nwaj ka
+     pran tan (reeseye otomatik yo), itilizatè a dwe wè app a ap
+     travay olye yon ekran ki pa di anyen. */
+  const readRow = addTypingRow("Konesa ap li fichye a…");
+  const readTimer = setTimeout(() => {
+    try {
+      const lbl = readRow.querySelector(".typing-label");
+      if (lbl) lbl.textContent = "Konesa ap li fichye a… (si l soti nan Google Photos, telefòn lan ap telechaje l — rete tann)";
+    } catch(e){}
+  }, 6000);
+  const stopReadRow = () => { clearTimeout(readTimer); if (readRow.isConnected) readRow.remove(); };
   try {
     const meta = await getFileMeta(file);
     let body;
@@ -3108,8 +3135,10 @@ async function sendAttachment(caption){
       libraryItems.unshift(libItem);
       saveList(LIBRARY_KEY, libraryItems);
     } catch(e){}
+    stopReadRow();
     sendAnalysis(body, isVideo ? "Konesa ap gade videyo a…" : "Konesa ap gade foto a…", isVideo ? 240000 : 90000);
   } catch(e) {
+    stopReadRow();
     localBotMessage("M pa rive li fichye a sou telefòn lan. Si fichye a soti nan Google Photos, telechaje l sou telefòn lan anvan, oswa chwazi l nan Galeri a — epi reeseye.");
   }
 }
