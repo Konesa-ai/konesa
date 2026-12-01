@@ -2381,19 +2381,33 @@ function bytesToB64(bytes){
   return btoa(s);
 }
 async function readBytesBase64(file){
-  if (file && typeof file.arrayBuffer === "function") {
-    try { return bytesToB64(new Uint8Array(await file.arrayBuffer())); } catch(e){}
+  /* V40 — REESEYE OTOMATIK. Ensidan 2026-12-01 (07 h 53) : yon
+     videyo (94680.mp4) ki soti nan Google Photos rejte lekti a
+     nan premye tantativ la, epi l pase nan dezyèm lan. Fichye
+     nwaj yo (Google Photos) souvan bezwen yon premye tantativ
+     pou deklanche telechajman an sou telefòn lan — apre sa
+     lekti a reyisi. Kounye a app a eseye 3 metòd yo, li tann,
+     epi li reeseye tout wonn lan anvan l bay vag. */
+  const attempts = [
+    () => (file && typeof file.arrayBuffer === "function")
+      ? file.arrayBuffer().then(b => bytesToB64(new Uint8Array(b)))
+      : Promise.reject(new Error("no-ab")),
+    () => new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error("read"));
+        r.readAsArrayBuffer(file);
+      }).then(b => bytesToB64(new Uint8Array(b))),
+    () => readFileBase64(file)
+  ];
+  let lastErr = null;
+  for (let round = 0; round < 2; round++) {
+    for (const att of attempts) {
+      try { return await att(); } catch(e){ lastErr = e; }
+    }
+    if (round === 0) await new Promise(r => setTimeout(r, 1800));
   }
-  try {
-    const buf = await new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(r.result);
-      r.onerror = () => reject(new Error("read"));
-      r.readAsArrayBuffer(file);
-    });
-    return bytesToB64(new Uint8Array(buf));
-  } catch(e){}
-  return await readFileBase64(file);
+  throw lastErr || new Error("read");
 }
 function decodeImageForResize(file){
   return new Promise(resolve => {
@@ -3096,7 +3110,7 @@ async function sendAttachment(caption){
     } catch(e){}
     sendAnalysis(body, isVideo ? "Konesa ap gade videyo a…" : "Konesa ap gade foto a…", isVideo ? 240000 : 90000);
   } catch(e) {
-    localBotMessage("M pa rive li fichye a sou telefòn lan. Si foto a soti nan Google Photos, telechaje l sou telefòn lan anvan, oswa chwazi l nan Galeri a — epi reeseye.");
+    localBotMessage("M pa rive li fichye a sou telefòn lan. Si fichye a soti nan Google Photos, telechaje l sou telefòn lan anvan, oswa chwazi l nan Galeri a — epi reeseye.");
   }
 }
 function sendLinkAnalysis(text, link){
