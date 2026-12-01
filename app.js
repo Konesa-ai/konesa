@@ -2303,6 +2303,81 @@ function getFileMeta(file){
     setTimeout(done, 2500);
   });
 }
+/* V38 — LEKTI FICHYE SOLID + PREPARASYON FOTO. Ensidan
+   2026-11-30 (21 h 31) : sou telefòn itilizatè a, voye yon foto
+   te echwe ak « M pa rive li fichye a » — FileReader
+   (readAsDataURL) te rejte lekti a (memwa fèb / fichye vityèl
+   ki soti nan yon founisè nwaj). Kounye a :
+   - lekti bytes yo pase pa arrayBuffer anvan, ak 2 sekou ;
+   - foto yo REDWI a 1568 px maksimòm (JPEG 0,85) anvan voye :
+     chay la vin 200-600 Ko olye plizyè Mo, sa ki rezoud tou
+     timeout « sèvè a ralanti » yo sou koneksyon fèb. Si
+     dekodaj la echwe, nou voye bytes kri yo kanmenm. */
+function bytesToB64(bytes){
+  let s = "";
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) {
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  }
+  return btoa(s);
+}
+async function readBytesBase64(file){
+  if (file && typeof file.arrayBuffer === "function") {
+    try { return bytesToB64(new Uint8Array(await file.arrayBuffer())); } catch(e){}
+  }
+  try {
+    const buf = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(new Error("read"));
+      r.readAsArrayBuffer(file);
+    });
+    return bytesToB64(new Uint8Array(buf));
+  } catch(e){}
+  return await readFileBase64(file);
+}
+function decodeImageForResize(file){
+  return new Promise(resolve => {
+    let url, settled = false;
+    const done = img => {
+      if (settled) return;
+      settled = true;
+      if (url) { try { URL.revokeObjectURL(url); } catch(e){} }
+      resolve(img || null);
+    };
+    try { url = URL.createObjectURL(file); } catch(e){ done(null); return; }
+    const img = new Image();
+    img.onload = () => done(img);
+    img.onerror = () => done(null);
+    img.src = url;
+    setTimeout(() => done(null), 8000);
+  });
+}
+async function prepareImagePayload(file){
+  try {
+    const img = await decodeImageForResize(file);
+    if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      const maxDim = Math.max(img.naturalWidth, img.naturalHeight);
+      const scale = Math.min(1, 1568 / maxDim);
+      if (scale < 1 || file.size > 1500000) {
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const cx = canvas.getContext("2d");
+        if (cx) {
+          cx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const blob = await new Promise(res => {
+            try { canvas.toBlob(res, "image/jpeg", 0.85); } catch(e){ res(null); }
+          });
+          if (blob && blob.size > 0) {
+            return { b64: await readBytesBase64(blob), mime: "image/jpeg" };
+          }
+        }
+      }
+    }
+  } catch(e){}
+  return { b64: await readBytesBase64(file), mime: file.type || "image/jpeg" };
+}
 fileInput.addEventListener("change", () => {
   const file = fileInput.files && fileInput.files[0];
   if (!file) return;
@@ -2942,11 +3017,16 @@ async function sendAttachment(caption){
   autoGrow();
   try {
     const meta = await getFileMeta(file);
-    const b64 = await readFileBase64(file);
-    const mime = file.type || (isVideo ? "video/mp4" : "image/jpeg");
-    const body = isVideo
-      ? { videoBase64: b64, mimeType: mime, prompt: videoFilePrompt(meta, caption) }
-      : { imageBase64: b64, mimeType: mime, prompt: photoFilePrompt(meta, caption) };
+    let body;
+    if (isVideo) {
+      const b64v = await readBytesBase64(file);
+      body = { videoBase64: b64v, mimeType: file.type || "video/mp4", prompt: videoFilePrompt(meta, caption) };
+    } else {
+      const prepped = await prepareImagePayload(file);
+      body = { imageBase64: prepped.b64, mimeType: prepped.mime, prompt: photoFilePrompt(meta, caption) };
+    }
+    const mime = body.mimeType;
+    const b64 = isVideo ? body.videoBase64 : body.imageBase64;
     /* Bibliyotèk : anrejistre medya a otomatikman (foto < 300 Ko
        kenbe yon minyati dataURL). Si depo a echwe, analiz la kontinye. */
     try {
@@ -2957,7 +3037,7 @@ async function sendAttachment(caption){
     } catch(e){}
     sendAnalysis(body, isVideo ? "Konesa ap gade videyo a…" : "Konesa ap gade foto a…", isVideo ? 240000 : 90000);
   } catch(e) {
-    localBotMessage("M pa rive li fichye a sou telefòn lan. Reeseye, oswa chwazi yon lòt fichye.");
+    localBotMessage("M pa rive li fichye a sou telefòn lan. Si foto a soti nan Google Photos, telechaje l sou telefòn lan anvan, oswa chwazi l nan Galeri a — epi reeseye.");
   }
 }
 function sendLinkAnalysis(text, link){
