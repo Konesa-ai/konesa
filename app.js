@@ -4506,6 +4506,25 @@ async function submitLearn(){
     teknoloji:{icon:"📱",bg:"#08131f",a:"#00b8a9",card:"#f0fdfa",ink:"#06202b"},
     lot:{icon:"✨",bg:"#0b1220",a:"#00c9a7",card:"#ffffff",ink:"#0b1220"}
   };
+  /* Mak/pwodwi ayisyen Konesa konnen egzakteman (DEKRI_LOKAL) — pa erè jenerik */
+  var BRANDS=[
+    {k:/prestige/i,desc:"Byè ayisyen Prestige — boutèy vè, fre, fyète lakay 🇭🇹"},
+    {k:/barbancourt/i,desc:"Wonm Barbancourt — fyète Ayiti depi 1862"},
+    {k:/clairin|kleren/i,desc:"Kleren ayisyen — tradisyon lakay"},
+    {k:/kremas/i,desc:"Kremas — bwason krèm kokoye, kannèl, miskad, fèt Nwèl"},
+    {k:/ji natirèl|ji naturel/i,desc:"Ji natirèl fre — fwi lakay, san konsèvatif"},
+    {k:/coca/i,desc:"Coca-Cola byen fre — goute frechè a"},
+    {k:/moncash/i,desc:"MonCash — voye/resevwa lajan sou telefòn"},
+    {k:/natcash/i,desc:"NatCash — lajan mobil Natcom"},
+    {k:/digicel/i,desc:"Digicel — rezo mobil Ayiti"},
+    {k:/natcom/i,desc:"Natcom — rezo mobil Ayiti"},
+    {k:/griyo/i,desc:"Griyo — vyann kochon fri, pikliz, bannann peze"},
+    {k:/diri djon/i,desc:"Diri djon djon — diri nwa ak djondjon lakay"},
+    {k:/akasan/i,desc:"Akasan — bwason mayi cho, lèt, kannèl"},
+    {k:/kafe/i,desc:"Kafe lakay — kafe ayisyen fre moulu"}
+  ];
+  function brandDesc(d){var t=d.name+" "+d.offer;
+    for(var i=0;i<BRANDS.length;i++)if(BRANDS[i].k.test(t))return BRANDS[i].desc;return "";}
   function paletteFor(d){ return SECTORS[d.sector]||SECTORS.lot; }
   function data(){
     return {tpl:mv("motion-template")||"promo",sector:mv("motion-sector")||"lot",sectorOther:mv("motion-sector-other"),name:mv("motion-name"),offer:mv("motion-offer"),
@@ -4539,6 +4558,9 @@ async function submitLearn(){
     /* Ofri a */
     var o=ease((t-1.2)/0.6);c.save();c.globalAlpha=o;c.fillStyle=p.a;c.font="700 34px system-ui,sans-serif";
     wrap(c,d.offer,270,cy+215,420,42);c.restore();
+    var bd=brandDesc(d);
+    if(bd){c.save();c.globalAlpha=o;c.fillStyle=p.ink;c.font="600 24px system-ui,sans-serif";
+      wrap(c,bd,270,cy+262,420,30);c.restore();}
     /* Kat opsyon yo + seleksyon */
     d.opts.forEach(function(opt,i){
       var s=ease((t-(2+i*0.7))/0.6);if(s<=0)return;
