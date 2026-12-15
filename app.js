@@ -4483,21 +4483,38 @@ async function submitLearn(){
    Ekspòtasyon videyo via MediaRecorder (WebM/MP4 selon navigatè a). */
 (function(){
   function mv(id){ var e=document.getElementById(id); return e ? (e.value||"").trim() : ""; }
-  function paletteFor(text){
-    var t=text.toLowerCase();
-    if(/ji|manje|restoran|kremas|kafe|bwason|pizza|griyo/.test(t)) return {bg:"#1a0f0a",a:"#ff7a1a",b:"#ffd166",card:"#fff7ed",ink:"#20130a"};
-    if(/bote|cheve|ong|parfen|makiyaj/.test(t)) return {bg:"#1c0f1e",a:"#e879c6",b:"#f9a8d4",card:"#fdf2f8",ink:"#2a1024"};
-    if(/lajan|moncash|bank|transfè|transfe/.test(t)) return {bg:"#160a0a",a:"#e11d2e",b:"#ffffff",card:"#ffffff",ink:"#1a0505"};
-    if(/teknoloji|telefon|ia|entènèt|internet|app/.test(t)) return {bg:"#08131f",a:"#00b8a9",b:"#38bdf8",card:"#f0fdfa",ink:"#06202b"};
-    return {bg:"#0b1220",a:"#00c9a7",b:"#facc15",card:"#ffffff",ink:"#0b1220"};
-  }
+  /* Endistri ayisyen yo : palèt + ikòn pa sektè (PRENSIP JIJMAN) */
+  var SECTORS={
+    machann:{icon:"🛒",bg:"#141005",a:"#f59e0b",card:"#fffbeb",ink:"#231803"},
+    restoran:{icon:"🍽️",bg:"#1a0f0a",a:"#ff7a1a",card:"#fff7ed",ink:"#20130a"},
+    bwason:{icon:"🥤",bg:"#0a1a12",a:"#22c55e",card:"#f0fdf4",ink:"#052e16"},
+    barbershop:{icon:"💈",bg:"#0a0a14",a:"#38bdf8",card:"#f8fafc",ink:"#0f172a"},
+    salon:{icon:"💅",bg:"#1c0f1e",a:"#e879c6",card:"#fdf2f8",ink:"#2a1024"},
+    boutik:{icon:"👗",bg:"#170f24",a:"#a78bfa",card:"#f5f3ff",ink:"#2e1065"},
+    moto:{icon:"🏍️",bg:"#141414",a:"#facc15",card:"#fefce8",ink:"#1c1917"},
+    lekol:{icon:"🎓",bg:"#0a1428",a:"#3b82f6",card:"#eff6ff",ink:"#172554"},
+    klinik:{icon:"🏥",bg:"#06201e",a:"#14b8a6",card:"#f0fdfa",ink:"#042f2e"},
+    agrikilti:{icon:"🌱",bg:"#0d1a08",a:"#65a30d",card:"#f7fee7",ink:"#1a2e05"},
+    konstriksyon:{icon:"🧱",bg:"#1a120b",a:"#ea580c",card:"#fff7ed",ink:"#431407"},
+    elektrisyen:{icon:"💡",bg:"#171204",a:"#eab308",card:"#fefce8",ink:"#422006"},
+    mekanik:{icon:"🔧",bg:"#111827",a:"#f97316",card:"#f9fafb",ink:"#111827"},
+    koud:{icon:"🧵",bg:"#1e0f1a",a:"#db2777",card:"#fdf2f8",ink:"#500724"},
+    foto:{icon:"📸",bg:"#0f0f1a",a:"#818cf8",card:"#eef2ff",ink:"#1e1b4b"},
+    mizik:{icon:"🎵",bg:"#160a24",a:"#c084fc",card:"#faf5ff",ink:"#3b0764"},
+    imobilye:{icon:"🏠",bg:"#0c1a1a",a:"#2dd4bf",card:"#f0fdfa",ink:"#134e4a"},
+    lajan:{icon:"💸",bg:"#160a0a",a:"#e11d2e",card:"#ffffff",ink:"#1a0505"},
+    teknoloji:{icon:"📱",bg:"#08131f",a:"#00b8a9",card:"#f0fdfa",ink:"#06202b"},
+    lot:{icon:"✨",bg:"#0b1220",a:"#00c9a7",card:"#ffffff",ink:"#0b1220"}
+  };
+  function paletteFor(d){ return SECTORS[d.sector]||SECTORS.lot; }
   function data(){
-    return {tpl:mv("motion-template")||"promo",name:mv("motion-name"),offer:mv("motion-offer"),
+    return {tpl:mv("motion-template")||"promo",sector:mv("motion-sector")||"lot",sectorOther:mv("motion-sector-other"),name:mv("motion-name"),offer:mv("motion-offer"),
       opts:[mv("motion-opt1"),mv("motion-opt2"),mv("motion-opt3")].filter(Boolean),contact:mv("motion-contact")};
   }
   function missing(d){
     var m=[]; if(!d.name)m.push("non biznis la"); if(!d.offer)m.push("sa w ofri a");
     if(!d.opts.length)m.push("omwen yon opsyon ak pri li"); if(!d.contact)m.push("kontak ou (WhatsApp/telefòn)");
+    if(d.sector==="lot"&&!d.sectorOther)m.push("dekri sektè biznis ou a (m pa konn li, m pa envante)");
     return m;
   }
   function ease(x){return x<0?0:x>1?1:1-Math.pow(1-x,3);}
@@ -4507,7 +4524,7 @@ async function submitLearn(){
       if(c.measureText(test).width>maxW&&line){c.fillText(line,x,yy);line=words[i];yy+=lh;}else line=test;}
     if(line)c.fillText(line,x,yy); return yy;}
   function draw(c,d,t){ /* t: 0..8 segonn */
-    var p=paletteFor(d.name+" "+d.offer),W=540,H=960;
+    var p=paletteFor(d),W=540,H=960;
     c.fillStyle=p.bg;c.fillRect(0,0,W,H);
     var g=c.createRadialGradient(270,300,50,270,300,520);g.addColorStop(0,p.a+"55");g.addColorStop(1,"transparent");
     c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -4518,7 +4535,7 @@ async function submitLearn(){
     c.textAlign="center";c.fillStyle=p.ink;
     var words=d.name.split(" "),shown=Math.max(1,Math.floor((t-0.3)/0.35)+1);
     c.font="800 52px system-ui,sans-serif";
-    wrap(c,words.slice(0,shown).join(" "),270,cy+95,420,58);
+    wrap(c,(p.icon+" ")+words.slice(0,shown).join(" "),270,cy+95,420,58);
     /* Ofri a */
     var o=ease((t-1.2)/0.6);c.save();c.globalAlpha=o;c.fillStyle=p.a;c.font="700 34px system-ui,sans-serif";
     wrap(c,d.offer,270,cy+215,420,42);c.restore();
