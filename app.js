@@ -59,7 +59,8 @@ const PROMPT_BLOCK_RULE = {
 const PROMPT_BLOCK_RULE_MODE = "\n\nFÒMA LIVREZON AN — RÈG KI PA NEGOSYAB : mete tèks fini an (prompt la, oswa kopi amelyore a — chak blòk / chak sèn apa) nan yon blòk kòd ant liy ``` : app a montre l nan yon kat apa ak pwòp bouton kopi pa l, konsa mèt la kopye TÈKS LA SÈLMAN, san okenn lòt tèks melanje ladan l. Eksplikasyon yo rete deyò blòk la.";
 const POTAY_ENFO_BLOCK = "\n\nPÒTAY ENFÒ — FLYER / AFICH / POSTER (RÈG KI GENYEN SOU TOUT LÒT RÈG, NAN TOUT MÒD YO) : Lè itilizatè a mande yon flyer, afich, poster, banyè, oswa yon prompt pou youn ladan yo, verifye anvan si w gen 4 enfò desizif yo : (1) non biznis / mak la, (2) pwodwi oswa òf la, (3) pri a si se pou vann, (4) kontak la (telefòn / WhatsApp / rezo sosyal). Si youn manke : KANPE — pa fabrike prompt la. Mande enfò ki manke yo nan YON SÈL kesyon kout, ak yon lis klè. ZEWO ENVANSYON : pa janm envante non, pri, nimewo telefòn, adrès, eslogan, dat, ni okenn lòt detay — ni anba fòm « egzanp », ni kòm tèks placeholder andedan prompt la. Yon eleman ki pa obligatwa (eslogan, dat) epi yo pa ba w li : swa w pa mete l, swa w make l klèman « PWOPOZISYON » DEYÒ prompt la. Depi w resevwa enfò yo, fabrike prompt la nòmalman, epi apre prompt la, eksplike chwa w yo nan yon seksyon « POUUKI SE SA E PA SA » (3–5 liy). Règ sa a genyen sou nenpòt lòt enstriksyon ki ta di w devine, konplete, oswa avanse san enfò yo.";
 const DEKRI_LOKAL_BLOCK = "\n\nRÈG SIJÈ LOKAL AYISYEN — DEKRI L EGZAKTEMAN (KI PA NEGOSYAB) : Lè w fabrike yon PROMPT pou yon jeneratè imaj oswa videyo, epi sijè a se yon bagay LOKAL AYISYEN jeneratè yo pa konnen (bwason tankou kremas oswa akasan, manje tankou griyo oswa diri djon djon, objè oswa rad tradisyonèl, elatriye), ou pa janm ekri non an sèlman : ou DEKRI bagay la EGZAKTEMAN jan l ye a andedan prompt la — aparans li, koulè li, teksti li, fòm li, nan ki veso oswa kontèks yo sèvi l — pou jeneratè a ka idantifye l epi rann li fidèlman. Si w pa konnen jan bagay la ye vrèman, di l onètman epi mande detay yo olye w envante yon deskripsyon.";
-function systemInstruction(){ return (SYSTEM_INSTRUCTIONS[currentLang()] || SYSTEM_INSTRUCTIONS.ht) + (PROMPT_BLOCK_RULE[currentLang()] || PROMPT_BLOCK_RULE.ht) + dateContextBlock() + POTAY_ENFO_BLOCK + DEKRI_LOKAL_BLOCK; }
+const MOTION_CHAT_BLOCK = "\n\nMOTION DESIGN NAN CHAT LA — ANTISIPE, DEMO ANVAN KESYON (v49, demann itilizatè a) : Lè itilizatè a mande yon motion design / animasyon promo nan chat la (egzanp : « ban m yon motion design Coca-Cola »), app a kreye yon DEMO anime dirèkteman anndan chat la — li antisipe defo yo li menm : mak la ak aparans li si l konnen l (Coca-Cola boutèy vè koube etikèt wouj, Prestige boutèy mawon etikèt wouj/blan, Barbancourt, kremas, MonCash...), sektè a, palèt ki derive de sijè a, eslogan an kòm PWOPOZISYON make klèman. EKSEPSYON PÒTAY ENFÒ POU DEMO MAK KONNEN : pou yon demo motion design, ou PA kanpe mande 10 bagay anvan w kreye — ou kreye demo a anvan, ou bay AVI w + konsiy amelyorasyon w yo, epi ou mande chanjman yo APRE demo a sèlman. ZEWO ENVANSYON TOUJOU : pa janm envante pri, nimewo telefòn, kontak oswa adrès — si yo pa ba w yo, yo pa parèt, epi eslogan pwopoze a make PWOPOZISYON. Si itilizatè a ba w konsiy amelyorasyon apre (koulè, tèks, pri, kontak), aplike yo epi refè demo a. PÒTAY ENFÒ a rete antye pou flyer/afich/poster ak pou enfò biznis reyèl yo.";
+function systemInstruction(){ return (SYSTEM_INSTRUCTIONS[currentLang()] || SYSTEM_INSTRUCTIONS.ht) + (PROMPT_BLOCK_RULE[currentLang()] || PROMPT_BLOCK_RULE.ht) + dateContextBlock() + POTAY_ENFO_BLOCK + DEKRI_LOKAL_BLOCK + MOTION_CHAT_BLOCK; }
 
 /* ---------- Dat aktyèl la (v27) ----------
    Modèl la pa konnen dat jodi a si app la pa ba l li : nou konstwi
@@ -866,9 +867,15 @@ function renderMessages(){
   } else {
     chat.messages.forEach((m, idx) => {
       const isImageMsg = m.role === "bot" && m.image && m.image.data;
-      const row = addMessageRow(m.role, isImageMsg ? "" : m.text);
+      const isMotionMsg = m.role === "bot" && m.motion && m.motion.name;
+      const row = addMessageRow(m.role, (isImageMsg || isMotionMsg) ? "" : m.text);
       if (m.role === "bot") {
-        if (isImageMsg) {
+        if (isMotionMsg && typeof window.renderMotionBubble === "function") {
+          window.renderMotionBubble(row, m.motion, m.text);
+          attachSaveButton(row, m.text);
+          attachSpeakButton(row, m.text);
+          attachCopyMsgButton(row, m.text);
+        } else if (isImageMsg) {
           /* Mesaj imaj (Kreye Imaj) : rekonstwi bul imaj la epi
              re-atache tout bouton yo, menm jan ak lè l te fenk rive. */
           const dataUrl = fillImageBubble(row, { imageBase64: m.image.data, mimeType: m.image.mime, promptUsed: m.image.promptUsed || "" });
@@ -3176,6 +3183,12 @@ el("composer").addEventListener("submit", e => {
   if (promptExpertMode) { submitPromptExpert(text); return; }
   if (kopiMode) { submitKopi(text); return; }
   if (imajMode) { submitImaj(text); return; }
+  if (typeof window.tryMotionChat === "function" && window.tryMotionChat(text)) {
+    input.value = "";
+    input.placeholder = DEFAULT_PLACEHOLDER;
+    autoGrow();
+    return;
+  }
   const locIntent = detectLocalIntent(text);
   if (locIntent) {
     const chatL = currentChat();
@@ -4525,7 +4538,7 @@ async function submitLearn(){
   ];
   function brandDesc(d){var t=d.name+" "+d.offer;
     for(var i=0;i<BRANDS.length;i++)if(BRANDS[i].k.test(t))return BRANDS[i].desc;return "";}
-  function paletteFor(d){ return SECTORS[d.sector]||SECTORS.lot; }
+  function paletteFor(d){ return d.palette||SECTORS[d.sector]||SECTORS.lot; }
   function data(){
     return {tpl:mv("motion-template")||"promo",sector:mv("motion-sector")||"lot",sectorOther:mv("motion-sector-other"),name:mv("motion-name"),offer:mv("motion-offer"),
       opts:[mv("motion-opt1"),mv("motion-opt2"),mv("motion-opt3")].filter(Boolean),contact:mv("motion-contact")};
@@ -4547,9 +4560,20 @@ async function submitLearn(){
     c.fillStyle=p.bg;c.fillRect(0,0,W,H);
     var g=c.createRadialGradient(270,300,50,270,300,520);g.addColorStop(0,p.a+"55");g.addColorStop(1,"transparent");
     c.fillStyle=g;c.fillRect(0,0,W,H);
+    /* Bul k ap monte (bwason) / ti pwen limyè — mouvman depi premye segonn nan */
+    c.save();
+    for(var bi=0;bi<26;bi++){
+      var bx=(bi*83)%W, speed=28+(bi%5)*14, by=H-((t*speed+bi*137)%(H+60))+30;
+      c.globalAlpha=0.10+0.16*((bi%4)/3);
+      c.fillStyle="#ffffff";c.beginPath();c.arc(bx,by,3+(bi%4)*2.2,0,7);c.fill();
+    }
+    c.restore();
     /* Kat prensipal la monte */
     var k=ease(t/0.8),cy=120+(1-k)*140;
     c.save();c.globalAlpha=k;c.fillStyle=p.card;rr(c,40,cy,460,700,36);c.fill();c.restore();
+    if(d.proposition){c.save();c.globalAlpha=k;c.fillStyle=p.a;rr(c,196,cy+18,148,34,17);c.fill();
+      c.fillStyle="#fff";c.font="800 19px system-ui,sans-serif";c.textAlign="center";
+      c.fillText("PWOPOZISYON",270,cy+41);c.restore();}
     /* Tit sinetik mo pa mo */
     c.textAlign="center";c.fillStyle=p.ink;
     var words=d.name.split(" "),shown=Math.max(1,Math.floor((t-0.3)/0.35)+1);
@@ -4578,7 +4602,7 @@ async function submitLearn(){
     var f=ease((t-5.6)/0.6);c.save();c.globalAlpha=f;
     c.fillStyle=p.a;rr(c,90,cy+640,360,64,32);c.fill();
     c.fillStyle="#fff";c.font="800 30px system-ui,sans-serif";
-    c.fillText("📲 "+d.contact,270,cy+682);c.restore();
+    c.fillText(d.contact?("📲 "+d.contact):(d.cta||"✨ Teste l kounye a"),270,cy+682);c.restore();
     c.fillStyle="#ffffffaa";c.font="600 22px system-ui";c.fillText("Kreye ak Konesa",270,930);
   }
   var raf=null;
@@ -4616,4 +4640,271 @@ async function submitLearn(){
   var pb=document.getElementById("motion-play"),eb=document.getElementById("motion-export");
   if(pb)pb.addEventListener("click",function(){play(false);});
   if(eb)eb.addEventListener("click",exportVideo);
+
+  /* ===== V49 — MOTION DESIGN NAN CHAT LA =====
+     « Ban m yon motion design Coca-Cola » → demo anime dirèk anndan
+     chat la, san 10 kesyon anvan. Konesa antisipe : mak + aparans,
+     sektè, palèt derive de sijè a, eslogan PWOPOZISYON make.
+     Zewo envansyon pri/kontak. Avi + konsiy APRE demo a, epi
+     konsiy amelyorasyon itilizatè a refè demo a. */
+  var KNOWN=[
+    {k:/coca[\s-]?cola|\bcoca\b/i,name:"Coca-Cola",sector:"bwason",icon:"🥤",
+     palette:{icon:"🥤",bg:"#160304",a:"#e61a27",card:"#fff5f5",ink:"#2b0507"},
+     offer:"Goute frechè a",desc:"Boutèy vè klasik koube, etikèt wouj, likid nwa ak bul, byen fre",
+     opts:["Byen fre, byen glase","Gou orijinal la","Moman pou pataje"],cta:"🥤 Goute l kounye a",
+     avis:"Wouj Coca a se idantite a — m mete l an aksan sou fon nwa pou boutèy la ak bul yo sote nan je depi premye segonn nan. Tèks sinetik la fè non an antre tankou yon piblisite televizyon."},
+    {k:/prestige/i,name:"Prestige",sector:"bwason",icon:"🍺",
+     palette:{icon:"🍺",bg:"#140a04",a:"#d97706",card:"#fffbeb",ink:"#2b1603"},
+     offer:"Byè peyi a, fyète nou",desc:"Boutèy vè mawon, etikèt wouj/blan, byen fre",
+     opts:["Byen fre","Gou lakay","Moman zanmi"],cta:"🍺 Byen fre",
+     avis:"Mawon boutèy la + wouj etikèt la : se konsa Ayisyen rekonèt Prestige anvan yo menm li non an. Palèt la soti nan pwodwi a menm, pa nan yon resèt jenerik."},
+    {k:/barbancourt/i,name:"Barbancourt",sector:"bwason",icon:"🥃",
+     palette:{icon:"🥃",bg:"#171106",a:"#c9a227",card:"#fffbeb",ink:"#2b1f03"},
+     offer:"Fyète Ayiti depi 1862",desc:"Boutèy wonm vè klè/ambre, etikèt krèm ak detay dore",
+     opts:["Wonm premium","Tradisyon lakay","Depi 1862"],cta:"🥃 Fyète Ayiti",
+     avis:"Lò + krèm bay prestij wonm nan san nou bezwen di « premium » — koulè yo pale pou kont yo."},
+    {k:/kremas/i,name:"Kremas",sector:"bwason",icon:"🥛",
+     palette:{icon:"🥛",bg:"#1c1206",a:"#d97706",card:"#fffaf0",ink:"#33200a"},
+     offer:"Dousè fèt lakay",desc:"Likè krèm epè blan-krèm, miskad rape sou tèt, baton kannèl",
+     opts:["Krèm epè, dous","Miskad + kannèl","Gou fèt lakay"],cta:"🥛 Goute dousè a",
+     avis:"Krèm blan-krèm + kannèl : jeneratè etranje yo pa konn kremas, men isit la deskripsyon an egzak — se avantaj Konesa a."},
+    {k:/moncash/i,name:"MonCash",sector:"lajan",icon:"📲",
+     palette:{icon:"📲",bg:"#160a0a",a:"#e11d2e",card:"#ffffff",ink:"#1a0505"},
+     offer:"Voye lajan, resevwa lajan",desc:"Wouj Digicel, telefòn mobil, ekran transfè",
+     opts:["Voye lajan vit","Resevwa sou telefòn","San deplase"],cta:"📲 MonCash",
+     avis:"Wouj MonCash la + kat seleksyon an raple ekran transfè a — moun nan konprann sèvis la an 2 segonn."},
+    {k:/natcash/i,name:"NatCash",sector:"lajan",icon:"📲",
+     palette:{icon:"📲",bg:"#06121c",a:"#0284c7",card:"#f0f9ff",ink:"#082f49"},
+     offer:"Lajan mobil Natcom",desc:"Telefòn mobil, transfè rapid",
+     opts:["Voye lajan vit","Resevwa sou telefòn","San deplase"],cta:"📲 NatCash",
+     avis:"Ble a separe NatCash de wouj konpetitè a — idantite klè depi premye imaj la."},
+    {k:/digicel/i,name:"Digicel",sector:"teknoloji",icon:"📶",
+     palette:{icon:"📶",bg:"#160a0a",a:"#e11d2e",card:"#ffffff",ink:"#1a0505"},
+     offer:"Rezo mobil Ayiti",desc:"Telefòn mobil, koneksyon",
+     opts:["Apèl + entènèt","Plan pou tout moun","Kouvèti peyi a"],cta:"📶 Digicel",
+     avis:"Wouj la pale anvan tèks la — se mak moun yo wè chak jou a."},
+    {k:/natcom/i,name:"Natcom",sector:"teknoloji",icon:"📶",
+     palette:{icon:"📶",bg:"#06121c",a:"#0284c7",card:"#f0f9ff",ink:"#082f49"},
+     offer:"Rezo mobil Ayiti",desc:"Telefòn mobil, koneksyon",
+     opts:["Apèl + entènèt","Plan pou tout moun","Kouvèti peyi a"],cta:"📶 Natcom",
+     avis:"Ble Natcom nan sou fon nwa bay sans teknoloji pwòp, san konfizyon ak wouj la."},
+    {k:/griyo/i,name:"Griyo",sector:"restoran",icon:"🍽️",
+     palette:{icon:"🍽️",bg:"#1a0f0a",a:"#ff7a1a",card:"#fff7ed",ink:"#20130a"},
+     offer:"Gou lakay, chak jou",desc:"Vyann kochon fri dore-mawon, pikliz, bannann peze jòn",
+     opts:["Griyo byen fri","Pikliz fre","Bannann peze"],cta:"🍽️ Vin goute",
+     avis:"Zoranj cho a louvri apeti — epi deskripsyon an egzak : pikliz + bannann peze, pa yon plat jenerik."},
+    {k:/akasan/i,name:"Akasan",sector:"bwason",icon:"☕",
+     palette:{icon:"☕",bg:"#1c1206",a:"#b45309",card:"#fffaf0",ink:"#33200a"},
+     offer:"Cho, dous, lakay",desc:"Bwason mayi cho, lèt, kannèl, nan tas",
+     opts:["Mayi + lèt","Kannèl dous","Cho chak maten"],cta:"☕ Cho lakay",
+     avis:"Koulè cho yo raple maten lakay — emosyon an vini anvan pwodwi a."},
+    {k:/ji\s*natir/i,name:"Ji Natirèl",sector:"bwason",icon:"🧃",
+     palette:{icon:"🧃",bg:"#0a1a12",a:"#22c55e",card:"#f0fdf4",ink:"#052e16"},
+     offer:"Fre, natirèl, lakay",desc:"Boutèy transparan, ji koulè fwi a (zoranj, mango, grenadya)",
+     opts:["Fwi fre","San pwodwi chimik","Fè lakay"],cta:"🧃 Fre chak jou",
+     avis:"Vèt fre a di « natirèl » san nou ekri l an gwo — koulè a se agiman an."},
+    {k:/diri\s*djon/i,name:"Diri Djon Djon",sector:"restoran",icon:"🍚",
+     palette:{icon:"🍚",bg:"#141210",a:"#d97706",card:"#fffbeb",ink:"#292018"},
+     offer:"Gou tè a, fyète nou",desc:"Diri gri-nwa ak djondjon nwa, pwa",
+     opts:["Djondjon lakay","Gou otantik","Plat fyète"],cta:"🍚 Vin goute",
+     avis:"Nwa diri a sou kat krèm : kontras la fè plat la parèt premium, jan l ye vre a."},
+    {k:/kleren|clairin/i,name:"Kleren",sector:"bwason",icon:"🍶",
+     palette:{icon:"🍶",bg:"#101408",a:"#84cc16",card:"#f7fee7",ink:"#1a2e05"},
+     offer:"Tradisyon lakay",desc:"Kleren ayisyen, distile lakay",
+     opts:["Distile lakay","Tradisyon","Gou otantik"],cta:"🍶 Tradisyon lakay",
+     avis:"Vèt kann nan raple orijin agrikòl la — tradisyon an parèt anvan mo yo."},
+    {k:/kafe/i,name:"Kafe Lakay",sector:"bwason",icon:"☕",
+     palette:{icon:"☕",bg:"#170d06",a:"#b45309",card:"#fffaf0",ink:"#2b1603"},
+     offer:"Kafe ayisyen, fre moulu",desc:"Gren kafe mawon, tas cho, vapè",
+     opts:["Fre moulu","Gou fò lakay","Chak maten"],cta:"☕ Bonjou lakay",
+     avis:"Mawon cho + vapè : sant kafe a prèske soti nan ekran an."}
+  ];
+  var SECTOR_HINTS=[
+    [/restoran|restaurant|manje|kwizin|plat\b/i,"restoran","🍽️ Bon gou lakay",["Plat fre chak jou","Gou lakay","Sèvis rapid"]],
+    [/barber|kwaf|cheve|bab\b/i,"barbershop","💈 Stil pwòp, chak fwa",["Koup pwòp","Stil modèn","Sèvis rapid"]],
+    [/salon|zong|bote|makeup/i,"salon","💅 Bèl, pwòp, konfyans",["Sèvis bote","Pwodwi kalite","Akèy cho"]],
+    [/boutik|rad\b|abiman|magazen/i,"boutik","👗 Nouvo stil, bon pri",["Nouvo koleksyon","Bon kalite","Pri abòdab"]],
+    [/moto|taksi|transpò/i,"moto","🏍️ Vit, an sekirite",["Kous rapid","Chofè serye","Pri klè"]],
+    [/lekòl|lekol|edikasyon|kou\b|fòmasyon/i,"lekol","🎓 Aprann, avanse",["Bon pwofesè","Pwogram klè","Rezilta reyèl"]],
+    [/klinik|famasi|sante|doktè/i,"klinik","🏥 Sante w, priyorite nou",["Swen kalite","Ekip serye","Akèy cho"]],
+    [/agrikilti|jaden|pwodwi tè/i,"agrikilti","🌱 Pwodi lakay, fre",["Pwodi fre","Tè lakay","Bon kalite"]],
+    [/konstriksyon|bati|kay\b/i,"konstriksyon","🧱 Bati solid, bati byen",["Travay solid","Ekip serye","Pri klè"]],
+    [/elektrisyen|plonbye|kouran/i,"elektrisyen","💡 Travay pwòp, garanti",["Entèvansyon rapid","Travay pwòp","Pri klè"]],
+    [/mekanik|machin|oto\b/i,"mekanik","🔧 Machin ou, an bon men",["Dyagnostik klè","Travay garanti","Pri klè"]],
+    [/koud|tayè|rad sou mezi/i,"koud","🧵 Koud sou mezi w",["Sou mezi","Fini pwòp","Stil pa w"]],
+    [/foto|videyo|montaj/i,"foto","📸 Imaj ki pale pou ou",["Kalite pwofesyonèl","Livrezon rapid","Stil modèn"]],
+    [/mizik|dj\b|son\b/i,"mizik","🎵 Anbyans garanti",["Bon son","Anbyans cho","Sèvis serye"]],
+    [/imobilye|lwe kay|vann kay/i,"imobilye","🏠 Kay rèv ou a",["Bon katye","Pri klè","Akò serye"]],
+    [/lajan|transfè|bank/i,"lajan","💸 Lajan w, an sekirite",["Transfè rapid","An sekirite","Sèvis klè"]],
+    [/teknoloji|telefòn|app\b|lojisyèl/i,"teknoloji","📱 Teknoloji pou tout moun",["Senp pou itilize","Rapid","Sipò an kreyòl"]],
+    [/machann|vann|komès/i,"machann","🛒 Bon pwodwi, bon pri",["Bon kalite","Pri abòdab","Sèvis rapid"]]
+  ];
+  var COLORS={wouj:"#e61a27",rouge:"#e61a27",red:"#e61a27",ble:"#2563eb",bleu:"#2563eb",blue:"#2563eb",
+    "vèt":"#16a34a",vet:"#16a34a",vert:"#16a34a",green:"#16a34a","jòn":"#eab308",jon:"#eab308",jaune:"#eab308",yellow:"#eab308",
+    nwa:"#111827",noir:"#111827",black:"#111827",blan:"#f8fafc",blanc:"#f8fafc",white:"#f8fafc",
+    mov:"#9333ea",vyolet:"#9333ea",violet:"#9333ea",purple:"#9333ea",woz:"#ec4899",rose:"#ec4899",pink:"#ec4899",
+    zoranj:"#f97316",orange:"#f97316",turkwaz:"#14b8a6",turquoise:"#14b8a6","lò":"#c9a227",gold:"#c9a227",dore:"#c9a227"};
+  function norm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+  function extractPrice(t){var m=String(t).match(/(\d[\d\s.,]*)\s*(htg|goud|ht\$|\$|dola|usd)/i);
+    return m?(m[1].trim()+" "+m[2].toUpperCase().replace("GOUD","HTG")):"";}
+  function extractPhone(t){var m=String(t).match(/(\+?509[\s-]?\d{4}[\s-]?\d{4}|\b\d{4}[\s-]\d{4}\b)/);
+    return m?m[1].trim():"";}
+  function extractQuoted(t){var m=String(t).match(/[«"“]([^»"”]{3,60})[»"”]/);return m?m[1].trim():"";}
+  function buildDemo(text){
+    var known=null,i;
+    for(i=0;i<KNOWN.length;i++)if(KNOWN[i].k.test(text)){known=KNOWN[i];break;}
+    var price=extractPrice(text),phone=extractPhone(text),quoted=extractQuoted(text);
+    if(known){
+      var d={tpl:"promo",sector:known.sector,name:known.name,offer:quoted||known.offer,
+        opts:known.opts.slice(),contact:phone,cta:known.cta,palette:JSON.parse(JSON.stringify(known.palette)),
+        desc:known.desc,avis:known.avis,proposition:!quoted};
+      if(price)d.opts[0]=known.opts[0]+" — "+price;
+      return d;
+    }
+    /* Sijè enkoni : antisipe sektè a, non an soti nan demann lan */
+    var subj=text
+      .replace(/motion\s*design|animasyon|animation|promo|videyo|video/gi," ")
+      .replace(/(^|\s)(ban\s*mwen|ban\s*m|fè|fe|kreye|fabrike|pwodwi|vle|bezwen|yon|yonn|pou|mwen|tanpri|souple|svp|please|make|create|give|me|a|an|the|for)(?=\s|$)/gi," ")
+      .replace(/\+?509[\s-]?\d{4}[\s-]?\d{4}|\b\d{4}[\s-]\d{4}\b/g," ")
+      .replace(/\d[\d\s.,]*\s*(htg|goud|\$|dola|usd)/gi," ")
+      .replace(/[«»"“”]/g," ").replace(/\s+/g," ").trim();
+    if(subj.length>42)subj=subj.slice(0,42).trim();
+    if(!subj)subj="Biznis Mwen";
+    subj=subj.charAt(0).toUpperCase()+subj.slice(1);
+    var sector="lot",offer="Kalite, konfyans, sèvis",opts=["Bon kalite","Pri klè","Sèvis rapid"];
+    for(i=0;i<SECTOR_HINTS.length;i++)if(SECTOR_HINTS[i][0].test(text)){
+      sector=SECTOR_HINTS[i][1];offer=SECTOR_HINTS[i][2].replace(/^\S+\s/,"");opts=SECTOR_HINTS[i][3].slice();break;}
+    var d2={tpl:"promo",sector:sector,name:subj,offer:quoted||offer,opts:opts,contact:phone,
+      cta:"✨ Teste l kounye a",desc:"",proposition:!quoted,
+      avis:"M chwazi palèt sektè a epi m mete non an an tèks sinetik depi premye segonn nan — se sa ki kenbe je a. Eslogan an se PWOPOZISYON mwen, ou ka chanje l."};
+    if(price)d2.opts[0]="Pri — "+price;
+    return d2;
+  }
+  function opinionText(d){
+    var lines=[];
+    lines.push("🎬 Men demo motion design "+d.name+" la — m kreye l dirèk, san m pa poze w 10 kesyon anvan.");
+    if(d.desc)lines.push("Sa m konnen sou sijè a : "+d.desc+".");
+    lines.push("Avi mwen : "+d.avis);
+    lines.push("Konsiy amelyorasyon mwen yo : 1) ajoute vrè pri w la si w vle vann — m pa envante pri ; 2) ajoute kontak WhatsApp ou a pou bouton final la vin reyèl ; 3) si w gen logo oswa foto pwodwi a, voye l ban mwen, m mete l nan animasyon an.");
+    if(d.proposition)lines.push("Eslogan « "+d.offer+" » la se PWOPOZISYON mwen — di m si w vle yon lòt.");
+    lines.push("Ou vle m chanje yon bagay ? Di m konsiy ou yo (koulè, tèks, pri, kontak...) epi m refè l touswit. Tape ▶ pou w rejwe l, ⬇ pou w telechaje videyo a.");
+    return lines.join("\n\n");
+  }
+  var chatRaf=null;
+  function playOn(cv,d,st){
+    var c=cv.getContext("2d"),start=performance.now();
+    if(chatRaf)cancelAnimationFrame(chatRaf);
+    if(st)st.textContent="▶ Animasyon an ap jwe (8 segonn).";
+    function frame(now){var t=(now-start)/1000;draw(c,d,Math.min(t,8));
+      if(t<8)chatRaf=requestAnimationFrame(frame);
+      else if(st)st.textContent="✔ Pare ! Tape ⬇ pou w telechaje videyo a.";}
+    chatRaf=requestAnimationFrame(frame);
+  }
+  function exportOn(cv,d,st){
+    playOn(cv,d,st);
+    if(!cv.captureStream||typeof MediaRecorder==="undefined"){
+      if(st)st.textContent="⚠️ Navigatè sa a pa ka anrejistre videyo. Fè yon anrejistreman ekran pandan l ap jwe, oswa eseye Chrome.";
+      return;
+    }
+    var mime=["video/mp4","video/webm;codecs=vp9","video/webm"].filter(function(m){
+      try{return MediaRecorder.isTypeSupported(m);}catch(e){return false;}})[0]||"";
+    var rec=new MediaRecorder(cv.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);
+    var chunks=[];rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
+    rec.onstop=function(){
+      var ext=mime.indexOf("mp4")>=0?"mp4":"webm";
+      var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(chunks,{type:mime||"video/webm"}));
+      a.download="konesa-motion-"+norm(d.name).replace(/[^a-z0-9]+/g,"-")+"."+ext;a.click();
+      if(st)st.textContent="✔ Videyo a telechaje ("+ext.toUpperCase()+"). Ou ka poste l sou TikTok/WhatsApp.";
+    };
+    if(st)st.textContent="⏳ M ap anrejistre videyo a…";
+    rec.start();setTimeout(function(){try{rec.stop();}catch(e){}},8300);
+  }
+  function renderMotionBubble(row,d,text){
+    var bubble=row.querySelector(".bubble");bubble.textContent="";
+    var cv=document.createElement("canvas");cv.width=540;cv.height=960;
+    cv.style.cssText="width:100%;max-width:300px;display:block;margin:4px auto 10px;border-radius:16px;background:#0b1220";
+    bubble.appendChild(cv);
+    var st=document.createElement("div");st.style.cssText="font-size:13px;opacity:.85;margin:2px 0 8px";
+    bubble.appendChild(st);
+    var bar=document.createElement("div");bar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px";
+    function mkBtn(label,fn){var b=document.createElement("button");b.type="button";b.textContent=label;
+      b.style.cssText="padding:8px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;font-weight:700;cursor:pointer";
+      b.addEventListener("click",fn);bar.appendChild(b);return b;}
+    mkBtn("▶ Rejwe",function(){playOn(cv,d,st);});
+    mkBtn("⬇ Telechaje videyo a",function(){exportOn(cv,d,st);});
+    mkBtn("🎨 Chanje koulè",function(){
+      var keys=Object.keys(COLORS),cur=(d.palette&&d.palette.a)||"",
+        idx=keys.findIndex(function(k){return COLORS[k]===cur;});
+      var next=COLORS[keys[(idx+3)%keys.length]];
+      if(!d.palette)d.palette=JSON.parse(JSON.stringify(paletteFor(d)));
+      d.palette.a=next;playOn(cv,d,st);
+      st.textContent="🎨 Nouvo koulè aksan an aplike. Di m si w vle yon koulè presi (egz. « mete l wouj »).";
+    });
+    bubble.appendChild(bar);
+    var tx=document.createElement("span");tx.textContent=text;bubble.appendChild(tx);
+    playOn(cv,d,st);
+  }
+  window.renderMotionBubble=renderMotionBubble;
+  function lastMotion(){
+    var chat=currentChat();if(!chat)return null;
+    for(var i=chat.messages.length-1;i>=0;i--)
+      if(chat.messages[i].role==="bot"&&chat.messages[i].motion)return chat.messages[i].motion;
+    return null;
+  }
+  function applyConsiy(d,text){
+    var t=norm(text),changed=[];
+    Object.keys(COLORS).forEach(function(k){
+      if(new RegExp("\\b"+norm(k)+"\\b").test(t)){
+        if(!d.palette)d.palette=JSON.parse(JSON.stringify(paletteFor(d)));
+        d.palette.a=COLORS[k];changed.push("koulè a vin "+k);
+      }});
+    var price=extractPrice(text);if(price){d.opts[0]="Pri — "+price;changed.push("pri a : "+price);}
+    var phone=extractPhone(text);if(phone){d.contact=phone;changed.push("kontak la ajoute");}
+    var q=extractQuoted(text);
+    var sm=text.match(/slogan\s*(?:an)?\s*(?:se|:|=)?\s*(.{3,60})$/i);
+    if(q){d.offer=q;d.proposition=false;changed.push("eslogan an chanje");}
+    else if(sm&&/slogan/i.test(text)){d.offer=sm[1].replace(/[.!]+$/,"").trim();d.proposition=false;changed.push("eslogan an chanje");}
+    var nm=text.match(/non\s*(?:an|biznis la)?\s*(?:se|:|=)\s*(.{2,42})$/i);
+    if(nm){d.name=nm[1].replace(/[.!]+$/,"").trim();changed.push("non an chanje");}
+    return changed;
+  }
+  function isMotionRequest(text){
+    var t=norm(text);
+    if(t.length>220)return false;
+    if(/(kisa|kijan|poukisa|eksplike|aprann|what is|how to|comment|pourquoi)/.test(t)&&!/ban m|fe |kreye|fabrike/.test(t))return false;
+    var hasMotion=/(motion\s*design|motion\s*dezay|animasyon\s*(promo|piblisite|pub)|animation\s*(promo|pub)|videyo\s*(promo|piblisite)\s*(anime)?|promo\s*anime)/.test(t);
+    if(!hasMotion)return false;
+    return /(ban m|ban mwen|fe|kreye|fabrike|pwodwi|vle|bezwen|make|create|give|genere|fais|cree)/.test(t)
+      || t.replace(/motion\s*design/g,"").trim().split(/\s+/).length<=4;
+  }
+  function isConsiy(text){
+    var t=norm(text);if(t.length>220)return false;
+    return /(chanje|mete|ajoute|retire|koule|pri|kontak|slogan|non an|pi vit|pi dous|refe|amelyore)/.test(t);
+  }
+  window.tryMotionChat=function(text){
+    var d=null,consiy=null;
+    if(isMotionRequest(text)){d=buildDemo(text);}
+    else{
+      var prev=lastMotion();
+      if(prev&&isConsiy(text)){
+        d=JSON.parse(JSON.stringify(prev));
+        consiy=applyConsiy(d,text);
+        if(!consiy.length)return false;
+      }else return false;
+    }
+    var chat=currentChat();
+    pushUserMessage(chat,text);
+    var msgText=consiy
+      ? ("🎬 M aplike konsiy ou yo : "+consiy.join(", ")+". Men nouvo demo "+d.name+" la.\n\nAvi mwen : "+d.avis+"\n\nOu vle m chanje yon lòt bagay ? Di m konsiy yo, m refè l touswit.")
+      : opinionText(d);
+    chat.messages.push({role:"bot",text:msgText,ts:Date.now(),motion:d});
+    saveChats();
+    var row=addMessageRow("bot","");
+    renderMotionBubble(row,d,msgText);
+    attachSaveButton(row,msgText);
+    attachSpeakButton(row,msgText);
+    attachCopyMsgButton(row,msgText);
+    scrollToBottom();
+    return true;
+  };
 })();
