@@ -4476,3 +4476,105 @@ async function submitLearn(){
   const inp = el("learn-url");
   if (inp) inp.addEventListener("keydown", function(ev){ if (ev.key === "Enter") submitLearn(); });
 })();
+
+/* ===== V48 — MOTION DESIGN =====
+   Itilizatè a bay non/ofri/pri/kontak (PÒTAY ENFÒ : manke = mande, zewo envansyon).
+   Animasyon canvas : tèks sinetik, kat UI, seleksyon, palèt derive de sijè a.
+   Ekspòtasyon videyo via MediaRecorder (WebM/MP4 selon navigatè a). */
+(function(){
+  function mv(id){ var e=document.getElementById(id); return e ? (e.value||"").trim() : ""; }
+  function paletteFor(text){
+    var t=text.toLowerCase();
+    if(/ji|manje|restoran|kremas|kafe|bwason|pizza|griyo/.test(t)) return {bg:"#1a0f0a",a:"#ff7a1a",b:"#ffd166",card:"#fff7ed",ink:"#20130a"};
+    if(/bote|cheve|ong|parfen|makiyaj/.test(t)) return {bg:"#1c0f1e",a:"#e879c6",b:"#f9a8d4",card:"#fdf2f8",ink:"#2a1024"};
+    if(/lajan|moncash|bank|transfè|transfe/.test(t)) return {bg:"#160a0a",a:"#e11d2e",b:"#ffffff",card:"#ffffff",ink:"#1a0505"};
+    if(/teknoloji|telefon|ia|entènèt|internet|app/.test(t)) return {bg:"#08131f",a:"#00b8a9",b:"#38bdf8",card:"#f0fdfa",ink:"#06202b"};
+    return {bg:"#0b1220",a:"#00c9a7",b:"#facc15",card:"#ffffff",ink:"#0b1220"};
+  }
+  function data(){
+    return {tpl:mv("motion-template")||"promo",name:mv("motion-name"),offer:mv("motion-offer"),
+      opts:[mv("motion-opt1"),mv("motion-opt2"),mv("motion-opt3")].filter(Boolean),contact:mv("motion-contact")};
+  }
+  function missing(d){
+    var m=[]; if(!d.name)m.push("non biznis la"); if(!d.offer)m.push("sa w ofri a");
+    if(!d.opts.length)m.push("omwen yon opsyon ak pri li"); if(!d.contact)m.push("kontak ou (WhatsApp/telefòn)");
+    return m;
+  }
+  function ease(x){return x<0?0:x>1?1:1-Math.pow(1-x,3);}
+  function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+  function wrap(c,text,x,y,maxW,lh){var words=text.split(" "),line="",yy=y;
+    for(var i=0;i<words.length;i++){var test=line?line+" "+words[i]:words[i];
+      if(c.measureText(test).width>maxW&&line){c.fillText(line,x,yy);line=words[i];yy+=lh;}else line=test;}
+    if(line)c.fillText(line,x,yy); return yy;}
+  function draw(c,d,t){ /* t: 0..8 segonn */
+    var p=paletteFor(d.name+" "+d.offer),W=540,H=960;
+    c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+    var g=c.createRadialGradient(270,300,50,270,300,520);g.addColorStop(0,p.a+"55");g.addColorStop(1,"transparent");
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+    /* Kat prensipal la monte */
+    var k=ease(t/0.8),cy=120+(1-k)*140;
+    c.save();c.globalAlpha=k;c.fillStyle=p.card;rr(c,40,cy,460,700,36);c.fill();c.restore();
+    /* Tit sinetik mo pa mo */
+    c.textAlign="center";c.fillStyle=p.ink;
+    var words=d.name.split(" "),shown=Math.max(1,Math.floor((t-0.3)/0.35)+1);
+    c.font="800 52px system-ui,sans-serif";
+    wrap(c,words.slice(0,shown).join(" "),270,cy+95,420,58);
+    /* Ofri a */
+    var o=ease((t-1.2)/0.6);c.save();c.globalAlpha=o;c.fillStyle=p.a;c.font="700 34px system-ui,sans-serif";
+    wrap(c,d.offer,270,cy+215,420,42);c.restore();
+    /* Kat opsyon yo + seleksyon */
+    d.opts.forEach(function(opt,i){
+      var s=ease((t-(2+i*0.7))/0.6);if(s<=0)return;
+      var y=cy+300+i*105,x=70+(1-s)*60,sel=(t>2+d.opts.length*0.7+0.6)&&i===Math.min(1,d.opts.length-1);
+      c.save();c.globalAlpha=s;
+      c.fillStyle=sel?p.ink:"#eef2f7";rr(c,x,y,400,84,22);c.fill();
+      if(sel){c.strokeStyle=p.a;c.lineWidth=5;rr(c,x,y,400,84,22);c.stroke();}
+      c.fillStyle=sel?"#ffffff":p.ink;c.font="700 30px system-ui,sans-serif";c.textAlign="left";
+      c.fillText(opt.length>26?opt.slice(0,26)+"…":opt,x+26,y+54);
+      if(sel){c.fillStyle=p.a;c.beginPath();c.arc(x+362,y+42,20,0,7);c.fill();
+        c.fillStyle="#fff";c.font="800 26px system-ui";c.textAlign="center";c.fillText("✓",x+362,y+52);}
+      c.restore();c.textAlign="center";
+    });
+    /* Kontak + final */
+    var f=ease((t-5.6)/0.6);c.save();c.globalAlpha=f;
+    c.fillStyle=p.a;rr(c,90,cy+640,360,64,32);c.fill();
+    c.fillStyle="#fff";c.font="800 30px system-ui,sans-serif";
+    c.fillText("📲 "+d.contact,270,cy+682);c.restore();
+    c.fillStyle="#ffffffaa";c.font="600 22px system-ui";c.fillText("Kreye ak Konesa",270,930);
+  }
+  var raf=null;
+  function play(exporting){
+    var d=data(),st=document.getElementById("motion-status"),miss=missing(d);
+    if(miss.length){ if(st)st.textContent="⚠️ Anvan m kreye l, ban m : "+miss.join(", ")+". M pa envante enfòmasyon pou biznis ou.";
+      return null; }
+    if(st)st.textContent=exporting?"⏳ M ap anrejistre videyo a…":"▶ Animasyon an ap jwe (8 segonn).";
+    var cv=document.getElementById("motion-canvas"),c=cv.getContext("2d"),start=performance.now();
+    if(raf)cancelAnimationFrame(raf);
+    function frame(now){var t=(now-start)/1000;draw(c,d,Math.min(t,8));
+      if(t<8)raf=requestAnimationFrame(frame);else if(st&&!exporting)st.textContent="✔ Pare ! Tape « Telechaje videyo a » pou w sove l.";}
+    raf=requestAnimationFrame(frame);
+    return cv;
+  }
+  function exportVideo(){
+    var cv=play(true);if(!cv)return;
+    var st=document.getElementById("motion-status");
+    if(!cv.captureStream||typeof MediaRecorder==="undefined"){
+      if(st)st.textContent="⚠️ Navigatè sa a pa ka anrejistre videyo. Fè yon anrejistreman ekran pandan animasyon an ap jwe, oswa eseye Chrome.";
+      return;
+    }
+    var mime=["video/mp4","video/webm;codecs=vp9","video/webm"].filter(function(m){
+      try{return MediaRecorder.isTypeSupported(m);}catch(e){return false;}})[0]||"";
+    var rec=new MediaRecorder(cv.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);
+    var chunks=[];rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
+    rec.onstop=function(){
+      var ext=mime.indexOf("mp4")>=0?"mp4":"webm";
+      var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(chunks,{type:mime||"video/webm"}));
+      a.download="konesa-motion."+ext;a.click();
+      if(st)st.textContent="✔ Videyo a telechaje ("+ext.toUpperCase()+"). Ou ka poste l sou TikTok/WhatsApp.";
+    };
+    rec.start();setTimeout(function(){try{rec.stop();}catch(e){}},8300);
+  }
+  var pb=document.getElementById("motion-play"),eb=document.getElementById("motion-export");
+  if(pb)pb.addEventListener("click",function(){play(false);});
+  if(eb)eb.addEventListener("click",exportVideo);
+})();

@@ -92,6 +92,29 @@
       <p id="learn-empty" class="soon" data-i18n="learn_empty">Pa gen leson an atant.</p>
       <ul id="learn-list" class="ws-list"></ul>
     </section>
+    <section id="view-motion" class="view panel-view ws-view">
+      <h2>🎬 Motion Design</h2>
+      <p class="ws-sub">Kreye yon ti videyo piblisite anime pou biznis ou : kat, tèks k ap bouje, pri k ap parèt. Ranpli enfòmasyon yo — Konesa pa envante anyen : si yon enfòmasyon manke, l ap mande w li.</p>
+      <div class="ws-form motion-form">
+        <label>Modèl
+          <select id="motion-template">
+            <option value="promo">Promo ti biznis</option>
+            <option value="menu">Menu / Pri</option>
+            <option value="sevis">Sèvis</option>
+          </select>
+        </label>
+        <input id="motion-name" type="text" placeholder="Non biznis la (egz. Ji Natirèl Lakay)">
+        <input id="motion-offer" type="text" placeholder="Sa w ofri a (egz. Ji fre chak jou)">
+        <input id="motion-opt1" type="text" placeholder="Opsyon 1 + pri (egz. Ti boutèy — 150 HTG)">
+        <input id="motion-opt2" type="text" placeholder="Opsyon 2 + pri (opsyonèl)">
+        <input id="motion-opt3" type="text" placeholder="Opsyon 3 + pri (opsyonèl)">
+        <input id="motion-contact" type="text" placeholder="Kontak WhatsApp / telefòn">
+        <button id="motion-play" class="ws-add" type="button">▶ Kreye animasyon an</button>
+        <button id="motion-export" class="ws-add" type="button">⬇ Telechaje videyo a</button>
+      </div>
+      <p id="motion-status" class="soon"></p>
+      <canvas id="motion-canvas" width="540" height="960" style="width:100%;max-width:360px;display:block;margin:12px auto;border-radius:18px;background:#0b1220"></canvas>
+    </section>
     <section id="view-kont" class="view panel-view ws-view">
       <h2 data-i18n="account_title">Kont Konesa mwen</h2>
       <div id="account-signed-out">
@@ -376,6 +399,7 @@
     <button class="drawer-item" type="button" data-view="objektif" data-i18n="drawer_objektif">🎯 Objektif</button>
     <button class="drawer-item" type="button" data-view="bibliyotek" data-i18n="drawer_bibliyotek">📚 Bibliyotèk</button>
     <button class="drawer-item" type="button" data-view="aprann" data-i18n="drawer_aprann">🎓 Aprantisaj</button>
+    <button class="drawer-item" type="button" data-view="motion">🎬 Motion Design</button>
   </nav>
 
   <div class="drawer-section">
