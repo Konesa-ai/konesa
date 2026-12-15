@@ -4508,11 +4508,11 @@ async function submitLearn(){
   };
   /* Mak/pwodwi ayisyen Konesa konnen egzakteman (DEKRI_LOKAL) — pa erè jenerik */
   var BRANDS=[
-    {k:/prestige/i,desc:"Byè ayisyen Prestige — boutèy vè, fre, fyète lakay 🇭🇹"},
+    {k:/prestige/i,desc:"Byè Prestige 🇭🇹 boutèy vè mawon, etikèt wouj/blan, byen fre"},
     {k:/barbancourt/i,desc:"Wonm Barbancourt — fyète Ayiti depi 1862"},
     {k:/clairin|kleren/i,desc:"Kleren ayisyen — tradisyon lakay"},
-    {k:/kremas/i,desc:"Kremas — bwason krèm kokoye, kannèl, miskad, fèt Nwèl"},
-    {k:/ji natirèl|ji naturel/i,desc:"Ji natirèl fre — fwi lakay, san konsèvatif"},
+    {k:/kremas/i,desc:"Kremas — krèm blan-krèm epè, miskad rape, baton kannèl"},
+    {k:/ji natirèl|ji naturel/i,desc:"Ji natirèl — boutèy transparan, koulè fwi a, fre lakay"},
     {k:/coca/i,desc:"Coca-Cola byen fre — goute frechè a"},
     {k:/moncash/i,desc:"MonCash — voye/resevwa lajan sou telefòn"},
     {k:/natcash/i,desc:"NatCash — lajan mobil Natcom"},
