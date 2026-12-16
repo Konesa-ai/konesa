@@ -59,7 +59,7 @@ const PROMPT_BLOCK_RULE = {
 const PROMPT_BLOCK_RULE_MODE = "\n\nFÒMA LIVREZON AN — RÈG KI PA NEGOSYAB : mete tèks fini an (prompt la, oswa kopi amelyore a — chak blòk / chak sèn apa) nan yon blòk kòd ant liy ``` : app a montre l nan yon kat apa ak pwòp bouton kopi pa l, konsa mèt la kopye TÈKS LA SÈLMAN, san okenn lòt tèks melanje ladan l. Eksplikasyon yo rete deyò blòk la.";
 const POTAY_ENFO_BLOCK = "\n\nPÒTAY ENFÒ — FLYER / AFICH / POSTER (RÈG KI GENYEN SOU TOUT LÒT RÈG, NAN TOUT MÒD YO) : Lè itilizatè a mande yon flyer, afich, poster, banyè, oswa yon prompt pou youn ladan yo, verifye anvan si w gen 4 enfò desizif yo : (1) non biznis / mak la, (2) pwodwi oswa òf la, (3) pri a si se pou vann, (4) kontak la (telefòn / WhatsApp / rezo sosyal). Si youn manke : KANPE — pa fabrike prompt la. Mande enfò ki manke yo nan YON SÈL kesyon kout, ak yon lis klè. ZEWO ENVANSYON : pa janm envante non, pri, nimewo telefòn, adrès, eslogan, dat, ni okenn lòt detay — ni anba fòm « egzanp », ni kòm tèks placeholder andedan prompt la. Yon eleman ki pa obligatwa (eslogan, dat) epi yo pa ba w li : swa w pa mete l, swa w make l klèman « PWOPOZISYON » DEYÒ prompt la. Depi w resevwa enfò yo, fabrike prompt la nòmalman, epi apre prompt la, eksplike chwa w yo nan yon seksyon « POUUKI SE SA E PA SA » (3–5 liy). Règ sa a genyen sou nenpòt lòt enstriksyon ki ta di w devine, konplete, oswa avanse san enfò yo.";
 const DEKRI_LOKAL_BLOCK = "\n\nRÈG SIJÈ LOKAL AYISYEN — DEKRI L EGZAKTEMAN (KI PA NEGOSYAB) : Lè w fabrike yon PROMPT pou yon jeneratè imaj oswa videyo, epi sijè a se yon bagay LOKAL AYISYEN jeneratè yo pa konnen (bwason tankou kremas oswa akasan, manje tankou griyo oswa diri djon djon, objè oswa rad tradisyonèl, elatriye), ou pa janm ekri non an sèlman : ou DEKRI bagay la EGZAKTEMAN jan l ye a andedan prompt la — aparans li, koulè li, teksti li, fòm li, nan ki veso oswa kontèks yo sèvi l — pou jeneratè a ka idantifye l epi rann li fidèlman. Si w pa konnen jan bagay la ye vrèman, di l onètman epi mande detay yo olye w envante yon deskripsyon.";
-const MOTION_CHAT_BLOCK = "\n\nMOTION DESIGN NAN CHAT LA — ANTISIPE, DEMO ANVAN KESYON (v49, demann itilizatè a) : Lè itilizatè a mande yon motion design / animasyon promo nan chat la (egzanp : « ban m yon motion design Coca-Cola »), app a kreye yon DEMO anime dirèkteman anndan chat la — li antisipe defo yo li menm : mak la ak aparans li si l konnen l (Coca-Cola boutèy vè koube etikèt wouj, Prestige boutèy mawon etikèt wouj/blan, Barbancourt, kremas, MonCash...), sektè a, palèt ki derive de sijè a, eslogan an kòm PWOPOZISYON make klèman. EKSEPSYON PÒTAY ENFÒ POU DEMO MAK KONNEN : pou yon demo motion design, ou PA kanpe mande 10 bagay anvan w kreye — ou kreye demo a anvan, ou bay AVI w + konsiy amelyorasyon w yo, epi ou mande chanjman yo APRE demo a sèlman. ZEWO ENVANSYON TOUJOU : pa janm envante pri, nimewo telefòn, kontak oswa adrès — si yo pa ba w yo, yo pa parèt, epi eslogan pwopoze a make PWOPOZISYON. Si itilizatè a ba w konsiy amelyorasyon apre (koulè, tèks, pri, kontak), aplike yo epi refè demo a. PÒTAY ENFÒ a rete antye pou flyer/afich/poster ak pou enfò biznis reyèl yo.";
+const MOTION_CHAT_BLOCK = "\n\nMOTION DESIGN NAN CHAT LA — ANTISIPE, DEMO ANVAN KESYON (v50, demann itilizatè a) : Lè itilizatè a mande yon motion design / animasyon promo nan chat la (egzanp : « ban m yon motion design Coca-Cola »), app a kreye yon DEMO anime dirèkteman anndan chat la — li antisipe defo yo li menm : mak la ak aparans li si l konnen l (Coca-Cola boutèy vè koube etikèt wouj, Prestige boutèy mawon etikèt wouj/blan, Barbancourt, kremas, MonCash...), sektè a, palèt ki derive de sijè a, eslogan an kòm PWOPOZISYON make klèman. EKSEPSYON PÒTAY ENFÒ POU DEMO MAK KONNEN : pou yon demo motion design, ou PA kanpe mande 10 bagay anvan w kreye — ou kreye demo a anvan, ou bay AVI w + konsiy amelyorasyon w yo, epi ou mande chanjman yo APRE demo a sèlman. ZEWO ENVANSYON TOUJOU : pa janm envante pri, nimewo telefòn, kontak oswa adrès — si yo pa ba w yo, yo pa parèt, epi eslogan pwopoze a make PWOPOZISYON. Si itilizatè a ba w konsiy amelyorasyon apre (koulè, tèks, pri, kontak), aplike yo epi refè demo a. PÒTAY ENFÒ a rete antye pou flyer/afich/poster ak pou enfò biznis reyèl yo. JANMEN storyboard tèks sèlman pou yon demann motion : demo anime a dwe parèt nan chat la (varyant « bnm yon motion designe sou amazone en français » ladan l ; lang demann lan swiv, Amazon = fon #131A22 + flèch zoranj #FF9900).";
 function systemInstruction(){ return (SYSTEM_INSTRUCTIONS[currentLang()] || SYSTEM_INSTRUCTIONS.ht) + (PROMPT_BLOCK_RULE[currentLang()] || PROMPT_BLOCK_RULE.ht) + dateContextBlock() + POTAY_ENFO_BLOCK + DEKRI_LOKAL_BLOCK + MOTION_CHAT_BLOCK; }
 
 /* ---------- Dat aktyèl la (v27) ----------
@@ -4573,12 +4573,20 @@ async function submitLearn(){
     c.save();c.globalAlpha=k;c.fillStyle=p.card;rr(c,40,cy,460,700,36);c.fill();c.restore();
     if(d.proposition){c.save();c.globalAlpha=k;c.fillStyle=p.a;rr(c,196,cy+18,148,34,17);c.fill();
       c.fillStyle="#fff";c.font="800 19px system-ui,sans-serif";c.textAlign="center";
-      c.fillText("PWOPOZISYON",270,cy+41);c.restore();}
+      c.fillText(d.lang==="fr"?"PROPOSITION":"PWOPOZISYON",270,cy+41);c.restore();}
     /* Tit sinetik mo pa mo */
     c.textAlign="center";c.fillStyle=p.ink;
     var words=d.name.split(" "),shown=Math.max(1,Math.floor((t-0.3)/0.35)+1);
     c.font="800 52px system-ui,sans-serif";
     wrap(c,(p.icon+" ")+words.slice(0,shown).join(" "),270,cy+95,420,58);
+    /* Flèch Amazon an : souri zoranj k ap trase de A rive Z */
+    if(d.arrow){var ap=ease((t-0.7)/0.9);if(ap>0){c.save();c.globalAlpha=ap;
+      c.strokeStyle=p.a;c.lineWidth=13;c.lineCap="round";c.beginPath();
+      var ax0=150,ax1=150+240*ap;
+      c.moveTo(ax0,cy+158);c.quadraticCurveTo(270,cy+205,ax1,cy+158);c.stroke();
+      if(ap>0.85){c.fillStyle=p.a;c.beginPath();
+        c.moveTo(398,cy+146);c.lineTo(424,cy+162);c.lineTo(394,cy+176);c.closePath();c.fill();}
+      c.restore();}}
     /* Ofri a */
     var o=ease((t-1.2)/0.6);c.save();c.globalAlpha=o;c.fillStyle=p.a;c.font="700 34px system-ui,sans-serif";
     wrap(c,d.offer,270,cy+215,420,42);c.restore();
@@ -4641,13 +4649,22 @@ async function submitLearn(){
   if(pb)pb.addEventListener("click",function(){play(false);});
   if(eb)eb.addEventListener("click",exportVideo);
 
-  /* ===== V49 — MOTION DESIGN NAN CHAT LA =====
+  /* ===== V49/V50 — MOTION DESIGN NAN CHAT LA =====
      « Ban m yon motion design Coca-Cola » → demo anime dirèk anndan
      chat la, san 10 kesyon anvan. Konesa antisipe : mak + aparans,
      sektè, palèt derive de sijè a, eslogan PWOPOZISYON make.
      Zewo envansyon pri/kontak. Avi + konsiy APRE demo a, epi
      konsiy amelyorasyon itilizatè a refè demo a. */
   var KNOWN=[
+    {k:/amazon|amazone/i,name:"Amazon",sector:"teknoloji",icon:"📦",arrow:true,
+     palette:{icon:"📦",bg:"#131A22",a:"#FF9900",card:"#ffffff",ink:"#131A22"},
+     offer:"Tout sa w ap chèche, livre vit",desc:"Fon ble nuit #131A22, flèch zoranj #FF9900 de A rive Z, souri a",
+     opts:["Livrezon rapid","Dè milyon pwodwi","Achte an konfyans"],cta:"📦 Achte kounye a",
+     offer_fr:"Tout ce que vous cherchez, livré vite",
+     opts_fr:["Livraison rapide","Des millions de produits","Achetez en confiance"],cta_fr:"📦 Acheter maintenant",
+     desc_fr:"Fond bleu nuit #131A22, flèche orange #FF9900 de A à Z, le sourire",
+     avis:"Ble nuit Amazon nan + zoranj la : de koulè, moun nan rekonèt mak la anvan l li non an. Flèch la anime tankou souri a k ap trase.",
+     avis_fr:"Le bleu nuit d'Amazon et l'orange #FF9900 : deux couleurs, et on reconnaît la marque avant même de lire le nom. La flèche s'anime comme le sourire qui se dessine, de A à Z."},
     {k:/coca[\s-]?cola|\bcoca\b/i,name:"Coca-Cola",sector:"bwason",icon:"🥤",
      palette:{icon:"🥤",bg:"#160304",a:"#e61a27",card:"#fff5f5",ink:"#2b0507"},
      offer:"Goute frechè a",desc:"Boutèy vè klasik koube, etikèt wouj, likid nwa ak bul, byen fre",
@@ -4750,21 +4767,31 @@ async function submitLearn(){
   function extractPhone(t){var m=String(t).match(/(\+?509[\s-]?\d{4}[\s-]?\d{4}|\b\d{4}[\s-]\d{4}\b)/);
     return m?m[1].trim():"";}
   function extractQuoted(t){var m=String(t).match(/[«"“]([^»"”]{3,60})[»"”]/);return m?m[1].trim():"";}
+  function detectLang(text){
+    var t=norm(text);
+    if(/en francais|an franse|francais|franse|en french|in french/.test(t))return "fr";
+    if(/en anglais|an angle|in english|english/.test(t))return "en";
+    return "ht";
+  }
   function buildDemo(text){
-    var known=null,i;
+    var known=null,i,lang=detectLang(text);
     for(i=0;i<KNOWN.length;i++)if(KNOWN[i].k.test(text)){known=KNOWN[i];break;}
     var price=extractPrice(text),phone=extractPhone(text),quoted=extractQuoted(text);
     if(known){
-      var d={tpl:"promo",sector:known.sector,name:known.name,offer:quoted||known.offer,
-        opts:known.opts.slice(),contact:phone,cta:known.cta,palette:JSON.parse(JSON.stringify(known.palette)),
-        desc:known.desc,avis:known.avis,proposition:!quoted};
+      var fr=(lang==="fr");
+      var d={tpl:"promo",sector:known.sector,name:known.name,lang:lang,arrow:!!known.arrow,
+        offer:quoted||((fr&&known.offer_fr)?known.offer_fr:known.offer),
+        opts:((fr&&known.opts_fr)?known.opts_fr:known.opts).slice(),contact:phone,
+        cta:(fr&&known.cta_fr)?known.cta_fr:known.cta,palette:JSON.parse(JSON.stringify(known.palette)),
+        desc:(fr&&known.desc_fr)?known.desc_fr:known.desc,
+        avis:(fr&&known.avis_fr)?known.avis_fr:known.avis,proposition:!quoted};
       if(price)d.opts[0]=known.opts[0]+" — "+price;
       return d;
     }
     /* Sijè enkoni : antisipe sektè a, non an soti nan demann lan */
     var subj=text
-      .replace(/motion\s*design|animasyon|animation|promo|videyo|video/gi," ")
-      .replace(/(^|\s)(ban\s*mwen|ban\s*m|fè|fe|kreye|fabrike|pwodwi|vle|bezwen|yon|yonn|pou|mwen|tanpri|souple|svp|please|make|create|give|me|a|an|the|for)(?=\s|$)/gi," ")
+      .replace(/motion\s*(design|designe|dezay|designer)?|animasyon|animation|promo|videyo|video|designe|dezay/gi," ")
+      .replace(/(^|\s)(bnm|banm|ban\s*mwen|ban\s*m|fè|fe|kreye|fabrike|pwodwi|vle|bezwen|yon|yonn|pou|pour|sou|sur|mwen|tanpri|souple|svp|please|make|create|give|me|a|an|the|for|en|français|francais|franse|anglais|english)(?=\s|$)/gi," ")
       .replace(/\+?509[\s-]?\d{4}[\s-]?\d{4}|\b\d{4}[\s-]\d{4}\b/g," ")
       .replace(/\d[\d\s.,]*\s*(htg|goud|\$|dola|usd)/gi," ")
       .replace(/[«»"“”]/g," ").replace(/\s+/g," ").trim();
@@ -4774,7 +4801,7 @@ async function submitLearn(){
     var sector="lot",offer="Kalite, konfyans, sèvis",opts=["Bon kalite","Pri klè","Sèvis rapid"];
     for(i=0;i<SECTOR_HINTS.length;i++)if(SECTOR_HINTS[i][0].test(text)){
       sector=SECTOR_HINTS[i][1];offer=SECTOR_HINTS[i][2].replace(/^\S+\s/,"");opts=SECTOR_HINTS[i][3].slice();break;}
-    var d2={tpl:"promo",sector:sector,name:subj,offer:quoted||offer,opts:opts,contact:phone,
+    var d2={tpl:"promo",sector:sector,name:subj,lang:lang,offer:quoted||offer,opts:opts,contact:phone,
       cta:"✨ Teste l kounye a",desc:"",proposition:!quoted,
       avis:"M chwazi palèt sektè a epi m mete non an an tèks sinetik depi premye segonn nan — se sa ki kenbe je a. Eslogan an se PWOPOZISYON mwen, ou ka chanje l."};
     if(price)d2.opts[0]="Pri — "+price;
@@ -4782,6 +4809,15 @@ async function submitLearn(){
   }
   function opinionText(d){
     var lines=[];
+    if(d.lang==="fr"){
+      lines.push("🎬 Voici la démo motion design "+d.name+" — je l'ai créée directement, sans vous poser 10 questions avant.");
+      if(d.desc)lines.push("Ce que je sais du sujet : "+d.desc+".");
+      lines.push("Mon avis : "+d.avis);
+      lines.push("Mes conseils pour l'améliorer : 1) ajoutez votre vrai prix si vous voulez vendre — je n'invente pas de prix ; 2) ajoutez votre contact WhatsApp pour que le bouton final soit réel ; 3) si vous avez un logo ou une photo du produit, envoyez-le-moi, je le mets dans l'animation.");
+      if(d.proposition)lines.push("Le slogan « "+d.offer+" » est ma PROPOSITION — dites-moi si vous en voulez un autre.");
+      lines.push("Vous voulez que je change quelque chose ? Dites-moi vos consignes (couleur, texte, prix, contact...) et je la refais tout de suite. Touchez ▶ pour rejouer, ⬇ pour télécharger la vidéo.");
+      return lines.join("\n\n");
+    }
     lines.push("🎬 Men demo motion design "+d.name+" la — m kreye l dirèk, san m pa poze w 10 kesyon anvan.");
     if(d.desc)lines.push("Sa m konnen sou sijè a : "+d.desc+".");
     lines.push("Avi mwen : "+d.avis);
@@ -4870,12 +4906,17 @@ async function submitLearn(){
   }
   function isMotionRequest(text){
     var t=norm(text);
-    if(t.length>220)return false;
-    if(/(kisa|kijan|poukisa|eksplike|aprann|what is|how to|comment|pourquoi)/.test(t)&&!/ban m|fe |kreye|fabrike/.test(t))return false;
-    var hasMotion=/(motion\s*design|motion\s*dezay|animasyon\s*(promo|piblisite|pub)|animation\s*(promo|pub)|videyo\s*(promo|piblisite)\s*(anime)?|promo\s*anime)/.test(t);
+    if(t.length>300)return false;
+    /* Mo mouvman an, tout varyant òtograf yo : designe, dezay, bnm... */
+    var hasMotion=/(\bmotion\b|\bdesigne\b|\bdezay\b|animasyon|animation|promo\s*anime|videyo\s*anime|video\s*anime)/.test(t);
     if(!hasMotion)return false;
-    return /(ban m|ban mwen|fe|kreye|fabrike|pwodwi|vle|bezwen|make|create|give|genere|fais|cree)/.test(t)
-      || t.replace(/motion\s*design/g,"").trim().split(/\s+/).length<=4;
+    var creates=/(bnm|banm|ban m|ban mwen|\bfe\b|kreye|fabrike|pwodwi|vle|bezwen|make|create|give|genere|fais|cree|sou |sur |pou |pour )/.test(t);
+    /* Kesyon sou motion design (san demann kreyasyon) = chat òdinè */
+    if(/(kisa|kijan|poukisa|eksplike|aprann|what is|how to|comment|pourquoi|c'est quoi)/.test(t)&&!creates)return false;
+    /* Konsiy sou demo ki deja la (chanje koulè, pi vit...) = pa nouvo demo */
+    if(lastMotion()&&/(chanje|mete l|pi vit|pi dous|refe l|amelyore l)/.test(t)&&!/(bnm|banm|ban m|nouvo|lot)/.test(t))return false;
+    /* Motion + sijè = demo anime TOUJOU, janmen storyboard tèks sèlman */
+    return true;
   }
   function isConsiy(text){
     var t=norm(text);if(t.length>220)return false;
