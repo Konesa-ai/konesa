@@ -25,6 +25,28 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
+<!-- Splash screen v51 — circular reveal (referans @chodho_dev #03) :
+     logo K a parèt, koulè mak la elaji an sèk, app la louvri.
+     CSS sèlman, 1,1 segonn, yon fwa pa sesyon, tape pou pase l. -->
+<div id="splash" aria-hidden="true">
+  <div class="splash-core">
+    <img class="splash-logo" src="icon-192.png" alt="">
+    <span class="splash-name">KONESA</span>
+  </div>
+</div>
+<script>
+(function(){
+  var s=document.getElementById("splash"); if(!s) return;
+  try{
+    if(sessionStorage.getItem("konesa_splash_v51")){ s.remove(); return; }
+    sessionStorage.setItem("konesa_splash_v51","1");
+  }catch(e){}
+  function done(){ if(s.parentNode) s.remove(); }
+  s.addEventListener("click",done);
+  setTimeout(done,1150);
+})();
+</script>
+
 <div id="app">
 
   <!-- ===== HEADER ===== -->
