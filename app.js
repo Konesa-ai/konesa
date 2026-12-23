@@ -163,6 +163,18 @@ const I18N = {
   "auth_password_ph": "Modpas ou",
   "auth_login": "Konekte",
   "auth_signup": "Kreye yon kont",
+  "auth_signup_btn": "Kreye kont mwen",
+  "auth_name_ph": "Non konplè ou",
+  "auth_forgot": "Ou bliye modpas ou ?",
+  "auth_or": "oswa kontinye ak",
+  "auth_welcome_back": "Byenveni ankò",
+  "auth_welcome_sub": "Kontinye kote w te rete a.",
+  "auth_create_title": "Kreye yon bagay nouvo",
+  "auth_create_sub": "Kèk detay, epi w ladan l.",
+  "auth_new_here": "Nouvo isit la ?",
+  "auth_have_account": "Ou gen kont deja ?",
+  "auth_benefits": "🎁 Yon kont kenbe memwa w, istorik ou ak plan ou sou tout aparèy ou yo — epi w jwenn kòd envitasyon ou.",
+  "auth_guest": "Kontinye san kont — gratis, 5 demann pa jou",
   "auth_logout": "Dekonekte",
   "plan_mine": "📦 Plan mwen",
   "plan_desc_debaz": "30 demann pa jou (chat, analiz, imaj)",
@@ -252,6 +264,18 @@ const I18N = {
   "auth_password_ph": "Votre mot de passe",
   "auth_login": "Se connecter",
   "auth_signup": "Créer un compte",
+  "auth_signup_btn": "Créer mon compte",
+  "auth_name_ph": "Votre nom complet",
+  "auth_forgot": "Mot de passe oublié ?",
+  "auth_or": "ou continuer avec",
+  "auth_welcome_back": "Bon retour",
+  "auth_welcome_sub": "Reprenez là où vous vous étiez arrêté.",
+  "auth_create_title": "Créez quelque chose de nouveau",
+  "auth_create_sub": "Quelques détails, et vous y êtes.",
+  "auth_new_here": "Nouveau ici ?",
+  "auth_have_account": "Vous avez déjà un compte ?",
+  "auth_benefits": "🎁 Un compte garde votre mémoire, votre historique et votre forfait sur tous vos appareils — et vous donne votre code d'invitation.",
+  "auth_guest": "Continuer sans compte — gratuit, 5 demandes par jour",
   "auth_logout": "Se déconnecter",
   "plan_mine": "📦 Mon forfait",
   "plan_desc_debaz": "30 demandes par jour (chat, analyse, images)",
@@ -341,6 +365,18 @@ const I18N = {
   "auth_password_ph": "Your password",
   "auth_login": "Sign in",
   "auth_signup": "Create an account",
+  "auth_signup_btn": "Create my account",
+  "auth_name_ph": "Your full name",
+  "auth_forgot": "Forgot password?",
+  "auth_or": "or continue with",
+  "auth_welcome_back": "Welcome back",
+  "auth_welcome_sub": "Pick up right where you left off.",
+  "auth_create_title": "Create something new",
+  "auth_create_sub": "A few details and you're in.",
+  "auth_new_here": "New here?",
+  "auth_have_account": "Already have an account?",
+  "auth_benefits": "🎁 An account keeps your memory, history and plan on all your devices — and gives you your invitation code.",
+  "auth_guest": "Continue without an account — free, 5 requests a day",
   "auth_logout": "Sign out",
   "plan_mine": "📦 My plan",
   "plan_desc_debaz": "30 requests per day (chat, analysis, images)",
@@ -430,6 +466,18 @@ const I18N = {
   "auth_password_ph": "Tu contraseña",
   "auth_login": "Iniciar sesión",
   "auth_signup": "Crear una cuenta",
+  "auth_signup_btn": "Crear mi cuenta",
+  "auth_name_ph": "Tu nombre completo",
+  "auth_forgot": "¿Olvidaste tu contraseña?",
+  "auth_or": "o continuar con",
+  "auth_welcome_back": "Bienvenido de nuevo",
+  "auth_welcome_sub": "Continúa donde lo dejaste.",
+  "auth_create_title": "Crea algo nuevo",
+  "auth_create_sub": "Algunos detalles y ya estás dentro.",
+  "auth_new_here": "¿Nuevo aquí?",
+  "auth_have_account": "¿Ya tienes una cuenta?",
+  "auth_benefits": "🎁 Una cuenta guarda tu memoria, tu historial y tu plan en todos tus dispositivos — y te da tu código de invitación.",
+  "auth_guest": "Continuar sin cuenta — gratis, 5 solicitudes al día",
   "auth_logout": "Cerrar sesión",
   "plan_mine": "📦 Mi plan",
   "plan_desc_debaz": "30 solicitudes por día (chat, análisis, imágenes)",
@@ -471,6 +519,10 @@ function applyLang(){
   document.querySelectorAll(".lang-btn").forEach(function(b){
     b.classList.toggle("active", b.getAttribute("data-lang") === lang);
   });
+  /* Ekran login v51 la : tit/sous-tit/bascul la swiv lang lan tou. */
+  if (typeof setAuthMode === "function" && document.getElementById("auth-title")) {
+    try { setAuthMode(typeof authMode !== "undefined" ? authMode : "login"); } catch(e){}
+  }
 }
 
 const ERROR_TEXT = "Dezole, koneksyon an koupe. Verifye entènèt ou epi reeseye.";
@@ -559,7 +611,7 @@ function centralRecordUse(){
 }
 function centralLimitMessage(){
   const lim = centralDailyLimit();
-  return "Limit analiz santral ou a pou jodi a rive (" + lim + " sou " + lim + ") — kle pataje Konesa a bezwen pwoteksyon sa a pou l rete disponib pou tout moun. Li reouvri demen, a minwi. Konvèsasyon lokal yo ak diskisyon ou yo rete louvri nèt, san limit. Si w pran Pake Konplè a, limit la monte a 40 analiz pa jou.";
+  return "Limit analiz santral ou a pou jodi a rive (" + lim + " sou " + lim + ") — kle pataje Konesa a bezwen pwoteksyon sa a pou l rete disponib pou tout moun. Li reouvri demen, a minwi. Konvèsasyon lokal yo ak diskisyon ou yo rete louvri nèt, san limit. Si w pran Pake Konplè a, limit la monte a 40 analiz pa jou. Ou ka kreye yon kont gratis tou nan « Kont Konesa mwen » pou w kenbe memwa w ak istorik ou.";
 }
 function centralLimitReached(){
   /* V13 — KOREKSYON : limit lokal la (5/jou sou aparèy la) te bloke menm
@@ -1831,6 +1883,20 @@ function showServerLimitMessage(){
   const row = addMessageRow("bot", SERVER_LIMIT_TEXT);
   attachSaveButton(row, SERVER_LIMIT_TEXT);
   attachSpeakButton(row, SERVER_LIMIT_TEXT);
+  /* Envitasyon v51 : envite ki rive nan limit la wè yon bouton dirèk
+     vè ekran login la (memwa, istorik, plan) — envitasyon, pa blokaj. */
+  if (!loadSession()) {
+    const bubble = row.querySelector(".bubble");
+    if (bubble) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "auth-main-btn";
+      btn.style.cssText = "display:block;width:100%;margin-top:12px;padding:12px;font-size:15px";
+      btn.textContent = "👤 Kreye yon kont gratis";
+      btn.addEventListener("click", () => { setView("kont"); setAuthMode("signup"); });
+      bubble.appendChild(btn);
+    }
+  }
   scrollToBottom();
 }
 async function runImageRequest(userText){
@@ -3612,7 +3678,8 @@ async function signUpWithEmail(){
     const res = await fetch(AUTH_BASE + "/signup", {
       method: "POST",
       headers: authApiHeaders(),
-      body: JSON.stringify({ email: f.email, password: f.password })
+      body: JSON.stringify({ email: f.email, password: f.password,
+        data: (el("auth-name") && el("auth-name").value.trim()) ? { full_name: el("auth-name").value.trim() } : undefined })
     });
     let data = null;
     try { data = await res.json(); } catch(e){}
@@ -3806,12 +3873,61 @@ async function loadPlanInfo(){
   }
 }
 el("auth-google-btn").addEventListener("click", () => signInWithProvider("google"));
-el("auth-facebook-btn").addEventListener("click", () => signInWithProvider("facebook"));
 el("auth-login-btn").addEventListener("click", signInWithEmail);
 el("auth-signup-btn").addEventListener("click", signUpWithEmail);
+/* Ekran login/inscription v51 : bascule ant de mòd yo (menm ekran,
+   menm fòmilè), je modpas la, modpas bliye (reyèl, via Supabase
+   /auth/v1/recover), epi « kontinye san kont » — envite yo pa janm
+   bloke. Bouton sosyal : Google sèlman, paske se sèl li ki konfigire
+   tout bon (Facebook/Apple/Discord/TikTok pa mete kòm fo bouton). */
+let authMode = "login";
+function setAuthMode(mode){
+  authMode = (mode === "signup") ? "signup" : "login";
+  const signup = authMode === "signup";
+  el("auth-title").textContent = lt(signup ? "auth_create_title" : "auth_welcome_back");
+  el("auth-subtitle").textContent = lt(signup ? "auth_create_sub" : "auth_welcome_sub");
+  el("auth-name-wrap").classList.toggle("hidden", !signup);
+  el("auth-login-btn").classList.toggle("hidden", signup);
+  el("auth-signup-btn").classList.toggle("hidden", !signup);
+  el("auth-forgot-btn").classList.toggle("hidden", signup);
+  el("auth-toggle-text").textContent = lt(signup ? "auth_have_account" : "auth_new_here");
+  el("auth-toggle-btn").textContent = lt(signup ? "auth_login" : "auth_signup");
+  el("auth-password").setAttribute("autocomplete", signup ? "new-password" : "current-password");
+  setAuthMsg("", false);
+}
+el("auth-toggle-btn").addEventListener("click", () => setAuthMode(authMode === "signup" ? "login" : "signup"));
+el("auth-eye-btn").addEventListener("click", () => {
+  const p = el("auth-password");
+  p.type = (p.type === "password") ? "text" : "password";
+  p.focus();
+});
+el("auth-guest-btn").addEventListener("click", () => setView("chat"));
+el("auth-forgot-btn").addEventListener("click", async () => {
+  const email = (el("auth-email").value || "").trim();
+  if (!email) { setAuthMsg("Mete imèl ou a anvan, apre tape « Ou bliye modpas ou ? » ankò.", true); return; }
+  setAuthMsg("Lyen rekiperasyon an ap voye…", false);
+  try {
+    const res = await fetch(AUTH_BASE + "/recover", {
+      method: "POST",
+      headers: authApiHeaders(),
+      body: JSON.stringify({ email: email })
+    });
+    if (!res.ok) {
+      let data = null;
+      try { data = await res.json(); } catch(e){}
+      setAuthMsg(authErrorMessage(data), true);
+      return;
+    }
+    setAuthMsg("Si yon kont egziste ak imèl sa a, yon lyen rekiperasyon voye nan bwat imèl ou a ✔", false);
+  } catch(e){ setAuthMsg(authErrorMessage(e), true); }
+});
+/* Badj plan an (Envite / plan) mennen nan paj Kont la — ekran login
+   la aksesib nenpòt lè, san fòse pèsonn. */
+el("plan-badge").addEventListener("click", () => setView("kont"));
+el("plan-badge").style.cursor = "pointer";
 el("auth-logout-btn").addEventListener("click", signOut);
 el("auth-password").addEventListener("keydown", e => {
-  if (e.key === "Enter") { e.preventDefault(); signInWithEmail(); }
+  if (e.key === "Enter") { e.preventDefault(); if (authMode === "signup") signUpWithEmail(); else signInWithEmail(); }
 });
 
 /* Demaraj kont la : trete retou OAuth la anvan, apre — si sesyon an
